@@ -223,7 +223,6 @@ const PRESETS = {
 };
 
 const CRATE_STORAGE_KEY = "recordDriftCrate_v1";
-const PASSPORT_STORAGE_KEY = "recordDriftPassport_v1";
 const MB_ARTIST_CACHE_KEY = "recordDriftMbArtists_v2";
 const MB_ALBUM_CACHE_KEY = "recordDriftMbAlbums_v1";
 const MB_COUNT_CACHE_KEY = "recordDriftMbCounts_v1";
@@ -341,47 +340,6 @@ function loadCrateFromStorage() {
   }
 }
 
-function loadPassportFromStorage(existingCrate) {
-  let map = {};
-  try {
-    const raw = localStorage.getItem(PASSPORT_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        map = parsed;
-      }
-    }
-  } catch (e) {}
-
-  // Backfill any countries already saved in the user's Crate
-  if (Array.isArray(existingCrate)) {
-    let changed = false;
-    existingCrate.forEach(item => {
-      const code = (item.countryCode || "").toUpperCase();
-      const countryObj = COUNTRIES.find(c => c.code === code);
-      if (countryObj && !map[code]) {
-        map[code] = {
-          code,
-          name: countryObj.name,
-          region: countryObj.region,
-          flag: countryCodeToFlag(code),
-          spins: 1,
-          lastAlbum: item.title || "",
-          lastArtist: item.artist || "",
-          firstStampedAt: Date.now()
-        };
-        changed = true;
-      }
-    });
-    if (changed) {
-      try {
-        localStorage.setItem(PASSPORT_STORAGE_KEY, JSON.stringify(map));
-      } catch (e) {}
-    }
-  }
-  return map;
-}
-
 // State
 let currentRecord = null;
 let isSpinning = false;
@@ -400,7 +358,6 @@ let previewRequestId = 0;
 let previewAbortController = null;
 let toastTimer = null;
 let clearCrateArmed = false;
-let clearPassportArmed = false;
 
 const artistListCache = loadPersistentCache(MB_ARTIST_CACHE_KEY);
 const artistAlbumsCache = loadPersistentCache(MB_ALBUM_CACHE_KEY);
@@ -409,7 +366,6 @@ const tracklistCache = new Map();
 const sessionSeenIds = new Set();
 let recentSpins = [];
 let savedCrate = loadCrateFromStorage();
-let vinylPassport = loadPassportFromStorage(savedCrate);
 
 // DOM references
 const countryLetterSelect = document.getElementById("countryLetterSelect");
@@ -480,23 +436,6 @@ const crateList = document.getElementById("crateList");
 const crateFooter = document.getElementById("crateFooter");
 const exportCrateBtn = document.getElementById("exportCrateBtn");
 const clearCrateBtn = document.getElementById("clearCrateBtn");
-
-const passportToggleBtn = document.getElementById("passportToggleBtn");
-const passportCountBadge = document.getElementById("passportCountBadge");
-const passportBackdrop = document.getElementById("passportBackdrop");
-const passportDrawer = document.getElementById("passportDrawer");
-const passportCloseBtn = document.getElementById("passportCloseBtn");
-const passportTotalNum = document.getElementById("passportTotalNum");
-const passportPercentPill = document.getElementById("passportPercentPill");
-const passportProgressFill = document.getElementById("passportProgressFill");
-const driftUnvisitedBtn = document.getElementById("driftUnvisitedBtn");
-const passportRegionsGrid = document.getElementById("passportRegionsGrid");
-const passportEmptyState = document.getElementById("passportEmptyState");
-const passportStampsGrid = document.getElementById("passportStampsGrid");
-const passportFooter = document.getElementById("passportFooter");
-const copyPassportBtn = document.getElementById("copyPassportBtn");
-const clearPassportBtn = document.getElementById("clearPassportBtn");
-
 const toastEl = document.getElementById("toastEl");
 
 // HiDPI globe setup (144x144)
@@ -650,189 +589,6 @@ function closeCrateDrawer() {
   crateDrawer.classList.remove("open");
   crateDrawer.setAttribute("aria-hidden", "true");
   crateToggleBtn.setAttribute("aria-expanded", "false");
-}
-
-// Vinyl Passport management
-function persistPassport() {
-  try {
-    localStorage.setItem(PASSPORT_STORAGE_KEY, JSON.stringify(vinylPassport));
-  } catch (e) {}
-}
-
-function stampPassport(rec) {
-  if (!rec || !rec.countryCode) return false;
-  const code = rec.countryCode.toUpperCase();
-  const countryObj = COUNTRIES.find(c => c.code === code);
-  if (!countryObj) return false;
-
-  const isNew = !vinylPassport[code];
-  if (isNew) {
-    vinylPassport[code] = {
-      code,
-      name: countryObj.name,
-      region: countryObj.region,
-      flag: countryCodeToFlag(code),
-      spins: 1,
-      lastAlbum: rec.title || "",
-      lastArtist: rec.artist || "",
-      firstStampedAt: Date.now()
-    };
-  } else {
-    vinylPassport[code].spins = (vinylPassport[code].spins || 1) + 1;
-    vinylPassport[code].lastAlbum = rec.title || vinylPassport[code].lastAlbum;
-    vinylPassport[code].lastArtist = rec.artist || vinylPassport[code].lastArtist;
-  }
-
-  persistPassport();
-  renderPassportDrawer();
-  return isNew;
-}
-
-function renderPassportDrawer() {
-  const totalCountries = COUNTRIES.length;
-  const stamps = Object.values(vinylPassport).sort((a, b) => (b.firstStampedAt || 0) - (a.firstStampedAt || 0));
-  const visitedCount = stamps.length;
-  const pct = totalCountries > 0 ? ((visitedCount / totalCountries) * 100) : 0;
-
-  passportCountBadge.textContent = `${visitedCount}/${totalCountries}`;
-  passportTotalNum.textContent = String(visitedCount);
-  passportPercentPill.textContent = `${pct.toFixed(1)}%`;
-  passportProgressFill.style.width = `${Math.min(100, pct)}%`;
-
-  // 6-Continent breakdown
-  const regions = [...new Set(COUNTRIES.map(c => c.region))].sort();
-  passportRegionsGrid.innerHTML = "";
-  regions.forEach(region => {
-    const regionTotal = COUNTRIES.filter(c => c.region === region).length;
-    const regionVisited = stamps.filter(s => s.region === region).length;
-    const regionPct = regionTotal > 0 ? (regionVisited / regionTotal) * 100 : 0;
-
-    const item = document.createElement("div");
-    item.className = "region-stat";
-
-    const head = document.createElement("div");
-    head.className = "region-stat-head";
-    head.innerHTML = `<span>${region}</span><span class="region-stat-count">${regionVisited}/${regionTotal}</span>`;
-
-    const bar = document.createElement("div");
-    bar.className = "region-stat-bar";
-    const fill = document.createElement("div");
-    fill.className = "region-stat-fill";
-    fill.style.width = `${regionPct}%`;
-    bar.appendChild(fill);
-
-    item.appendChild(head);
-    item.appendChild(bar);
-    passportRegionsGrid.appendChild(item);
-  });
-
-  // Update Drift Unvisited button state
-  const unvisitedCount = totalCountries - visitedCount;
-  if (unvisitedCount === 0) {
-    driftUnvisitedBtn.disabled = true;
-    driftUnvisitedBtn.textContent = "ALL 196 COUNTRIES STAMPED!";
-  } else {
-    driftUnvisitedBtn.disabled = false;
-    driftUnvisitedBtn.textContent = `DRIFT UNVISITED COUNTRY (${unvisitedCount} LEFT)`;
-  }
-
-  // Stamp grid
-  passportStampsGrid.innerHTML = "";
-  if (visitedCount === 0) {
-    passportEmptyState.classList.remove("hidden");
-    passportFooter.classList.add("hidden");
-    return;
-  }
-
-  passportEmptyState.classList.add("hidden");
-  passportFooter.classList.remove("hidden");
-
-  stamps.forEach(stamp => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "stamp-card";
-    card.title = `Spin again in ${stamp.name}`;
-
-    const topRow = document.createElement("div");
-    topRow.className = "stamp-top-row";
-
-    const codePill = document.createElement("span");
-    codePill.className = "stamp-code";
-    codePill.textContent = `${stamp.flag} ${stamp.code}`;
-
-    const spinsPill = document.createElement("span");
-    spinsPill.className = "stamp-spins";
-    spinsPill.textContent = `${stamp.spins}×`;
-
-    topRow.appendChild(codePill);
-    topRow.appendChild(spinsPill);
-
-    const countryName = document.createElement("div");
-    countryName.className = "stamp-country";
-    countryName.textContent = stamp.name;
-
-    const albumLine = document.createElement("div");
-    albumLine.className = "stamp-album";
-    albumLine.textContent = stamp.lastAlbum ? `${stamp.lastAlbum} — ${stamp.lastArtist}` : stamp.region;
-
-    card.appendChild(topRow);
-    card.appendChild(countryName);
-    card.appendChild(albumLine);
-
-    card.addEventListener("click", () => {
-      closePassportDrawer();
-      if (isSpinning) return;
-      regionSelect.value = "ALL";
-      countryLetterSelect.value = "ALL";
-      populateCountryDropdown(true);
-      setSelectIfValid(countrySelect, stamp.code);
-      artistLetterSelect.value = "ALL";
-      decadeSelect.value = "ALL";
-      genreSelect.value = "ALL";
-      updateEligibilityStatus(false);
-      triggerDrift();
-    });
-
-    passportStampsGrid.appendChild(card);
-  });
-}
-
-function openPassportDrawer() {
-  closeCrateDrawer();
-  clearPassportArmed = false;
-  clearPassportBtn.textContent = "Reset Stamps";
-  renderPassportDrawer();
-  passportBackdrop.classList.remove("hidden");
-  passportDrawer.classList.add("open");
-  passportDrawer.setAttribute("aria-hidden", "false");
-  passportToggleBtn.setAttribute("aria-expanded", "true");
-}
-
-function closePassportDrawer() {
-  passportBackdrop.classList.add("hidden");
-  passportDrawer.classList.remove("open");
-  passportDrawer.setAttribute("aria-hidden", "true");
-  passportToggleBtn.setAttribute("aria-expanded", "false");
-}
-
-function driftUnvisitedCountry() {
-  if (isSpinning) return;
-  const unvisited = COUNTRIES.filter(c => !vinylPassport[c.code]);
-  if (unvisited.length === 0) {
-    showToast("Incredible — you've stamped all 196 countries!");
-    return;
-  }
-  const picked = unvisited[Math.floor(Math.random() * unvisited.length)];
-  closePassportDrawer();
-  regionSelect.value = "ALL";
-  countryLetterSelect.value = "ALL";
-  populateCountryDropdown(true);
-  setSelectIfValid(countrySelect, picked.code);
-  artistLetterSelect.value = "ALL";
-  decadeSelect.value = "ALL";
-  genreSelect.value = "ALL";
-  updateEligibilityStatus(false);
-  triggerDrift();
 }
 
 function setDeckStatus(mode, coordsText, rpmText) {
@@ -2111,11 +1867,6 @@ function displayRecord(rec, addToHistory = true) {
 
   if (addToHistory) {
     recordSessionSpin(rec);
-    const newlyStamped = stampPassport(rec);
-    if (newlyStamped) {
-      const count = Object.keys(vinylPassport).length;
-      showToast(`Passport Stamped: ${rec.flag} ${rec.country} (${count}/${COUNTRIES.length})`);
-    }
   }
 
   // On stacked phone/tablet screens, scroll the discovered LP stand cleanly into view
@@ -2260,50 +2011,9 @@ previewAudioEl.addEventListener("ended", () => {
 });
 
 // Crate drawer controls
-crateToggleBtn.addEventListener("click", () => {
-  closePassportDrawer();
-  openCrateDrawer();
-});
+crateToggleBtn.addEventListener("click", openCrateDrawer);
 crateCloseBtn.addEventListener("click", closeCrateDrawer);
 crateBackdrop.addEventListener("click", closeCrateDrawer);
-
-// Passport drawer controls
-passportToggleBtn.addEventListener("click", openPassportDrawer);
-passportCloseBtn.addEventListener("click", closePassportDrawer);
-passportBackdrop.addEventListener("click", closePassportDrawer);
-driftUnvisitedBtn.addEventListener("click", driftUnvisitedCountry);
-
-copyPassportBtn.addEventListener("click", async () => {
-  const stamps = Object.values(vinylPassport).sort((a, b) => a.name.localeCompare(b.name));
-  if (stamps.length === 0) return;
-  const pct = ((stamps.length / COUNTRIES.length) * 100).toFixed(1);
-  const flags = stamps.map(s => `${s.flag} ${s.name}`).join(" · ");
-  const text = `My Record Drift Vinyl Passport — ${stamps.length}/${COUNTRIES.length} countries (${pct}%)\n\n${flags}\n\nhttps://recorddrift.com/`;
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("Vinyl Passport copied to clipboard");
-  } catch (e) {
-    prompt("Copy your Vinyl Passport:", text);
-  }
-});
-
-clearPassportBtn.addEventListener("click", () => {
-  if (!clearPassportArmed) {
-    clearPassportArmed = true;
-    clearPassportBtn.textContent = "Confirm Reset?";
-    setTimeout(() => {
-      clearPassportArmed = false;
-      clearPassportBtn.textContent = "Reset Stamps";
-    }, 3500);
-    return;
-  }
-  vinylPassport = {};
-  clearPassportArmed = false;
-  clearPassportBtn.textContent = "Reset Stamps";
-  persistPassport();
-  renderPassportDrawer();
-  showToast("Passport stamps cleared");
-});
 
 exportCrateBtn.addEventListener("click", async () => {
   if (savedCrate.length === 0) return;
@@ -2343,9 +2053,8 @@ clearCrateBtn.addEventListener("click", () => {
 
 // Keyboard shortcuts
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    if (crateDrawer.classList.contains("open")) closeCrateDrawer();
-    if (passportDrawer.classList.contains("open")) closePassportDrawer();
+  if (e.key === "Escape" && crateDrawer.classList.contains("open")) {
+    closeCrateDrawer();
     return;
   }
 
@@ -2358,13 +2067,6 @@ document.addEventListener("keydown", e => {
   } else if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && currentRecord) {
     e.preventDefault();
     toggleCurrentInCrate();
-  } else if ((e.key === "p" || e.key === "P") && !e.ctrlKey && !e.metaKey) {
-    e.preventDefault();
-    if (passportDrawer.classList.contains("open")) {
-      closePassportDrawer();
-    } else {
-      openPassportDrawer();
-    }
   }
 });
 
@@ -2383,6 +2085,5 @@ audioToggleBtn.addEventListener("click", () => {
 setupHiDPIGlobe();
 initFilters();
 renderCrateDrawer();
-renderPassportDrawer();
 renderGlobeLoop();
 applyUrlParamsOnLoad();
