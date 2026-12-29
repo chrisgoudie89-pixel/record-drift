@@ -1,52 +1,28 @@
-# Record Drift (`recorddrift.com`) — Live API Edition
+# Record Drift (`recorddrift.com`) — Tokyo Listening Bar Edition
 
-**Record Drift** is a zero-dependency web application for global music discovery powered live by the **MusicBrainz API** and **Cover Art Archive**. Instead of a fixed local list, every spin queries millions of real official album releases across 70+ countries in real time.
+**Record Drift** is a zero-dependency web application for global vinyl discovery inspired by intimate Tokyo Jazz Kissa listening bars. Drop the needle to discover real studio albums from artists originating across **196 countries** in real time.
 
 ---
 
 ## Project Structure
 
 ```text
-record-drift-live/
-├── index.html   # Semantic markup, layout hierarchy, and crate drawer
-├── styles.css   # Midnight cartographic theme, vinyl & tonearm animations
-├── app.js       # Live MusicBrainz & Cover Art Archive integration, strict filters
-└── README.md    # Setup, API notes, and deployment instructions
+record-drift/
+├── index.html   # Split-screen listening deck, tuner rack, Obi-strip LP stand & crate drawer
+├── styles.css   # Warm walnut, brushed brass & archival cream Jazz Kissa aesthetic
+├── app.js       # MusicBrainz queue + localStorage cache + iTunes backup catalog & previews
+├── preview.png  # Open Graph / Twitter social preview card (1200×630)
+├── CNAME        # Custom domain for GitHub Pages (recorddrift.com)
+├── robots.txt   # Search crawler configuration
+├── sitemap.xml  # XML sitemap
+└── README.md    # Setup & architecture notes
 ```
 
 ---
 
-## How Live Discovery Works
+## Key Features
 
-1. **Country & Region Filtering**: Select a **Country First Letter**, **Continental Zone**, or lock onto a **Specific Country** (73 countries indexed with geographic coordinates).
-2. **Deep Catalog Querying**: When you click **Drift Record** (or press `Spacebar`), `app.js` constructs a live Lucene query against `https://musicbrainz.org/ws/2/release-group/` filtering by:
-   - Official album primary type (`primarytype:album AND status:official`)
-   - Country ISO code (`country:ML`, `country:CD`, `country:JP`, etc.)
-   - Optional Artist First Letter, Release Decade, and Genre tag
-3. **Genuine Cover Art**: Automatically fetches official album cover thumbnails from `https://coverartarchive.org/`, falling back cleanly to a bespoke procedural vinyl sleeve if a release lacks scanned artwork.
-4. **Strict Match Enforcement**: If a narrow combination (e.g., *1950s Afrobeat in Iceland*) yields `0` live releases, the turntable halts cleanly and displays a red alert prompting you to adjust your filters.
-
----
-
-## Local Setup Instructions
-
-### Option 1: Direct File Launch
-1. Extract `record-drift-live.zip` into a folder.
-2. Double-click `index.html` to open it in any modern browser with an active internet connection.
-
-### Option 2: Local HTTP Server (Recommended)
-```bash
-cd record-drift-live
-python3 -m http.server 8080
-```
-Open `http://localhost:8080` in your browser.
-
----
-
-## API Rate-Limit Note
-MusicBrainz allows anonymous browser requests at roughly **1 request per second**. Avoid rapid-fire clicking within the same second so your IP is never temporarily throttled.
-
----
-
-## Deploying to `recorddrift.com`
-Upload `index.html`, `styles.css`, and `app.js` to **Netlify Drop**, **Cloudflare Pages**, **GitHub Pages**, or **Vercel** and point your `recorddrift.com` DNS records to the deployment.
+- **Analog Turntable Deck**: Technics-inspired strobe-dot platter, articulated brushed-brass tonearm, brass-and-ink orthographic coordinate globe plotting the locked country's live lat/lng pin, and 33⅓ RPM playback spin synced with 30-second previews.
+- **Physical LP Stand with Obi Strip (帯)**: Every discovered album rests on a wooden stand wrapped with a dynamic Japanese Obi catalog strip (`RD-<CC>`, country code, release year) alongside editorial liner notes and on-demand tracklists.
+- **3-Layer API Resilience**: Serialized MusicBrainz request queue (`1.2s` pacing + `9.5s` timeout), 24-hour `localStorage` caching for instant repeat digs, and automatic failover to the iTunes Storefront Album API whenever MusicBrainz pauses.
+- **Persistent Record Crate & Direct Share Links**: Save LPs across visits (`S` shortcut), export your crate list, or copy a direct permalink (`?album=...` / `?itunes=...`) to any record on the deck.
