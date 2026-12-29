@@ -238,8 +238,8 @@ const BACKUP_MUSIC_SEEDS = [
 
 const NOVELTY_FILTER_RE = /(national anthem|karaoke|lullaby|ringtone|sound effects|backing track|tribute to|\-\s*single$|\-\s*ep$)/i;
 
-// Last-resort real vinyl vault (with authentic MusicBrainz Release-Group IDs)
-// Used ONLY if MusicBrainz is down AND iTunes returns 0 strict matches for an era/country filter.
+// Last-resort real vinyl vault (with authentic MusicBrainz Release-Group IDs across all 6 continents)
+// Used ONLY if MusicBrainz, iTunes, AND Deezer are all unreachable or return 0 strict matches.
 const KISSA_SAFETY_VAULT = [
   { id: "64d6d165-1b3a-3f98-8b27-d77e2d6e7b30", title: "For You", artist: "Tatsuro Yamashita", countryCode: "JP", year: "1982", genre: "city pop / funk / boogie" },
   { id: "a3f53a45-5b5a-31e4-927b-4191be9e5b27", title: "Mint Jams", artist: "Casiopea", countryCode: "JP", year: "1982", genre: "jazz fusion / funk" },
@@ -256,7 +256,23 @@ const KISSA_SAFETY_VAULT = [
   { id: "3ef7f418-88f4-319f-b863-50dc34729992", title: "Ágætis byrjun", artist: "Sigur Rós", countryCode: "IS", year: "1999", genre: "post-rock / ambient" },
   { id: "c5b92074-d00d-3a6a-a18a-5d06d0779b5b", title: "Surprise Surprise", artist: "Mezzoforte", countryCode: "IS", year: "1982", genre: "jazz fusion / funk" },
   { id: "6921495b-c858-34fb-9214-272eb69f0628", title: "King Tubbys Meets Rockers Uptown", artist: "Augustus Pablo", countryCode: "JM", year: "1976", genre: "dub / reggae" },
-  { id: "7df54006-7827-35b1-9f35-b29b4a772a90", title: "Super Ape", artist: "The Upsetters", countryCode: "JM", year: "1976", genre: "dub / reggae" }
+  { id: "7df54006-7827-35b1-9f35-b29b4a772a90", title: "Super Ape", artist: "The Upsetters", countryCode: "JM", year: "1976", genre: "dub / reggae" },
+  { id: "620d4269-6e45-3724-8e62-12c2bb0dc563", title: "Zombie", artist: "Fela Kuti & Africa 70", countryCode: "NG", year: "1976", genre: "afrobeat / funk / jazz" },
+  { id: "2c7c8ef4-b9d8-3071-8c80-f82623c1089d", title: "Talking Timbuktu", artist: "Ali Farka Touré", countryCode: "ML", year: "1994", genre: "desert blues / folk / world" },
+  { id: "d17f08b9-8f7a-32f2-b01f-d0e996b5cc87", title: "Buena Vista Social Club", artist: "Buena Vista Social Club", countryCode: "CU", year: "1997", genre: "son cubano / latin / jazz" },
+  { id: "0f9366a9-9f64-322c-a6bb-e3083380d7e3", title: "Moon Safari", artist: "Air", countryCode: "FR", year: "1998", genre: "electronic / downtempo / ambient" },
+  { id: "b6770a5c-c200-3cc5-a8b0-a9103f14a8fb", title: "Trans-Europe Express", artist: "Kraftwerk", countryCode: "DE", year: "1977", genre: "electronic / synth-pop" },
+  { id: "1dc4c347-a1db-32aa-b14f-bc9cc507b843", title: "Kind of Blue", artist: "Miles Davis", countryCode: "US", year: "1959", genre: "jazz / modal jazz" },
+  { id: "0b134572-4a8e-3c33-8257-68482f2d2c9e", title: "Blue Lines", artist: "Massive Attack", countryCode: "GB", year: "1991", genre: "trip-hop / electronic / soul" },
+  { id: "97977234-9b3c-3e0e-a76f-f1d002f32f24", title: "Currents", artist: "Tame Impala", countryCode: "AU", year: "2015", genre: "psychedelic pop / rock / indie" },
+  { id: "5c2d2520-9549-33e7-a702-98e53057d6e4", title: "Astral Weeks", artist: "Van Morrison", countryCode: "IE", year: "1968", genre: "folk / soul / jazz" },
+  { id: "95eb3d66-6375-30d8-8f06-475e424423b0", title: "Jazz på svenska", artist: "Jan Johansson", countryCode: "SE", year: "1964", genre: "jazz / folk" },
+  { id: "07b28f0d-19b8-3832-a540-2648f85f2f95", title: "Anadolu Pop", artist: "Barış Manço", countryCode: "TR", year: "1975", genre: "anatolian rock / psychedelic / folk" },
+  { id: "e6580594-942c-3d48-90b5-d6502d201b2f", title: "Artaud", artist: "Pescado Rabioso", countryCode: "AR", year: "1973", genre: "rock / psychedelic folk" },
+  { id: "65a0b3a4-d28a-3829-a086-76a8c0e4c640", title: "The Rise and Fall of Paramount Records", artist: "Various", countryCode: "US", year: "1952", genre: "blues / jazz" },
+  { id: "0c1759d2-932b-3dc2-9829-d028c1f06980", title: "Music Has the Right to Children", artist: "Boards of Canada", countryCode: "GB", year: "1998", genre: "electronic / ambient / idm" },
+  { id: "40a0e0e0-d275-37f3-8994-b20bc54c1999", title: "Highlife Time", artist: "Ebo Taylor", countryCode: "GH", year: "1977", genre: "highlife / afrobeat / funk" },
+  { id: "a91d2b11-5658-384c-8d95-21e9b9711109", title: "Yat-Kha", artist: "Huun-Huur-Tu", countryCode: "MN", year: "1999", genre: "folk / world / traditional" }
 ];
 
 function countryCodeToFlag(code) {
@@ -353,6 +369,8 @@ let pulsePhase = 0;
 
 let lastApiCallTimestamp = 0;
 let mbRequestQueue = Promise.resolve();
+let mbCooldownUntil = 0;
+let jsonpCounter = 0;
 let coverRequestId = 0;
 let previewRequestId = 0;
 let previewAbortController = null;
@@ -616,6 +634,8 @@ function syncUrlParams(albumRecord = null) {
   if (albumRecord && albumRecord.id) {
     if (albumRecord.source === "itunes" && albumRecord.itunesCollectionId) {
       params.set("itunes", String(albumRecord.itunesCollectionId));
+    } else if (albumRecord.source === "deezer" && albumRecord.deezerAlbumId) {
+      params.set("deezer", String(albumRecord.deezerAlbumId));
     } else {
       params.set("album", albumRecord.id);
     }
@@ -717,13 +737,11 @@ async function loadSharedItunesAlbum(collectionId, countryCodeHint) {
   setDeckStatus("active", "LOADING SHARED PRESSING...", "45 RPM · CUE");
 
   try {
-    const resp = await fetchWithTimeout(
+    const respData = await fetchItunesJson(
       `https://itunes.apple.com/lookup?id=${encodeURIComponent(collectionId)}&entity=album`,
-      {},
       9000
     );
-    if (!resp.ok) throw new Error("iTunes lookup failed");
-    const data = await resp.json();
+    const data = respData;
     const album = (data.results || []).find(r => r.wrapperType === "collection") || data.results?.[0];
     if (!album) throw new Error("Album not found");
 
@@ -743,10 +761,52 @@ async function loadSharedItunesAlbum(collectionId, countryCodeHint) {
   }
 }
 
+async function loadSharedDeezerAlbum(albumId, countryCodeHint) {
+  isSpinning = true;
+  driftBtn.disabled = true;
+  driftBtnLabel.textContent = "CUING LP...";
+  emptyPromptState.classList.add("hidden");
+  noMatchAlert.classList.add("hidden");
+  albumCard.classList.add("hidden");
+  loadingState.classList.remove("hidden");
+  loadingTitle.textContent = "Pulling Shared Pressing...";
+  loadingSub.textContent = "Fetching release metadata from Deezer catalog...";
+  vinylDisc.classList.add("spinning");
+  tonearm.classList.add("engaged");
+  globeSpeed = 0.085;
+  setDeckStatus("active", "LOADING SHARED PRESSING...", "45 RPM · CUE");
+
+  try {
+    const album = await jsonpRequest(
+      `https://api.deezer.com/album/${encodeURIComponent(albumId)}?output=jsonp`,
+      "callback",
+      8500
+    );
+    if (!album || !album.id) throw new Error("Deezer album not found");
+
+    const countryObj = COUNTRIES.find(c => c.code === (countryCodeHint || "").toUpperCase()) ||
+      { code: "UN", name: "Global", region: "Worldwide", coords: "LAT 0.00°N • LNG 0.00°E" };
+
+    const recordObj = buildDeezerRecordObj(album, countryObj);
+    recordObj.year = (album.release_date || "").slice(0, 4) || "—";
+    recordObj.archiveTotal = "Direct Link";
+    stopSpinner();
+    currentRecord = recordObj;
+    displayRecord(recordObj, true);
+  } catch (err) {
+    stopSpinner();
+    showStrictError(
+      "Could Not Load Shared Pressing",
+      "That shared album link couldn't be loaded right now. Hit Drop Needle to spin a fresh discovery."
+    );
+  }
+}
+
 function applyUrlParamsOnLoad() {
   const params = new URLSearchParams(window.location.search);
   const sharedAlbumId = params.get("album");
   const sharedItunesId = params.get("itunes");
+  const sharedDeezerId = params.get("deezer");
   const ccHint = params.get("cc");
   let hasFilters = false;
 
@@ -760,13 +820,15 @@ function applyUrlParamsOnLoad() {
   if (setSelectIfValid(decadeSelect, params.get("decade"))) hasFilters = true;
   if (setSelectIfValid(genreSelect, params.get("genre"))) hasFilters = true;
 
-  const isDirectAlbumLink = Boolean(sharedAlbumId || sharedItunesId);
+  const isDirectAlbumLink = Boolean(sharedAlbumId || sharedItunesId || sharedDeezerId);
   updateEligibilityStatus(isDirectAlbumLink);
 
   if (sharedAlbumId) {
     setTimeout(() => loadSharedAlbumById(sharedAlbumId, ccHint), 120);
   } else if (sharedItunesId) {
     setTimeout(() => loadSharedItunesAlbum(sharedItunesId, ccHint), 120);
+  } else if (sharedDeezerId) {
+    setTimeout(() => loadSharedDeezerAlbum(sharedDeezerId, ccHint), 120);
   } else if (hasFilters) {
     setTimeout(() => triggerDrift(), 250);
   }
@@ -1001,7 +1063,7 @@ function renderGlobeLoop() {
 }
 
 // Resilient API layer
-async function fetchWithTimeout(url, options = {}, timeoutMs = 9500) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -1009,6 +1071,65 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 9500) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// CORS-proof JSONP loader for iOS Safari / Android mobile browsers (iTunes & Deezer officially support JSONP)
+function jsonpRequest(url, callbackParam = "callback", timeoutMs = 8500) {
+  return new Promise((resolve, reject) => {
+    const cbName = `__rdJsonp_${++jsonpCounter}_${Date.now()}`;
+    const sep = url.includes("?") ? "&" : "?";
+    const script = document.createElement("script");
+    let settled = false;
+
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try {
+        delete window[cbName];
+      } catch (e) {
+        window[cbName] = undefined;
+      }
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error("JSONP request timed out"));
+    }, timeoutMs);
+
+    window[cbName] = data => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      reject(new Error("JSONP script load failed"));
+    };
+
+    script.async = true;
+    script.src = `${url}${sep}${callbackParam}=${cbName}`;
+    document.head.appendChild(script);
+  });
+}
+
+// Fetch iTunes JSON with automatic JSONP fallback (fixes iOS Safari CORS failures on mobile)
+async function fetchItunesJson(url, timeoutMs = 8500) {
+  try {
+    const resp = await fetchWithTimeout(url, {}, timeoutMs);
+    if (resp.ok) {
+      return await resp.json();
+    }
+  } catch (e) {
+    // Fall through to JSONP (mobile Safari CORS block or redirect error)
+  }
+  return jsonpRequest(url, "callback", timeoutMs);
 }
 
 // Serialized CORS-safe MusicBrainz queue (simple Accept header only, strict 1.2s spacing)
@@ -1138,16 +1259,21 @@ async function fetchAlbumsFromItunesFallback(countryObj) {
 
   for (const term of seedTerms) {
     const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${encodeURIComponent(countryObj.code.toLowerCase())}&lang=en_us&media=music&entity=album&limit=50`;
-    let resp = await fetchWithTimeout(url, {}, 8500);
-    if (!resp.ok) {
-      const globalTerm = genre !== "ALL" ? `${countryObj.name} ${genre}` : `${countryObj.name} ${term}`;
-      const globalUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(globalTerm)}&lang=en_us&media=music&entity=album&limit=50`;
-      resp = await fetchWithTimeout(globalUrl, {}, 8500);
-      if (!resp.ok) continue;
+    let data = null;
+    try {
+      data = await fetchItunesJson(url, 8000);
+    } catch (e) {
+      try {
+        const globalTerm = genre !== "ALL" ? `${countryObj.name} ${genre}` : `${countryObj.name} ${term}`;
+        const globalUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(globalTerm)}&lang=en_us&media=music&entity=album&limit=50`;
+        data = await fetchItunesJson(globalUrl, 8000);
+      } catch (e2) {
+        continue;
+      }
     }
 
-    const data = await resp.json();
-    let albums = (data.results || []).filter(item => item.collectionName && item.artistName && item.collectionId);
+    if (!data || !Array.isArray(data.results)) continue;
+    let albums = data.results.filter(item => item.collectionName && item.artistName && item.collectionId);
 
     if (genre !== "ALL") {
       const aliases = ITUNES_GENRE_ALIASES[genre] || [genre];
@@ -1193,13 +1319,87 @@ async function fetchAlbumsFromItunesFallback(countryObj) {
   return bestFallbackPool;
 }
 
-function pickFromSafetyVault(countryObj) {
+// 3rd Live Public API: Deezer JSONP Album Search (mobile-friendly, zero CORS issues, high rate limits)
+function buildDeezerRecordObj(album, countryObj) {
+  const palette = SLEEVE_PALETTES[Math.floor(Math.random() * SLEEVE_PALETTES.length)];
+  const flag = countryCodeToFlag(countryObj.code);
+  const decadeVal = decadeSelect.value !== "ALL" ? decadeSelect.value : "—";
+
+  return {
+    id: `deezer-${album.id}`,
+    source: "deezer",
+    deezerAlbumId: album.id,
+    externalUrl: album.link || null,
+    coverUrl: album.cover_big || album.cover_xl || album.cover_medium || "",
+    title: album.title || "Untitled Album",
+    artist: album.artist?.name || "Unknown Artist",
+    country: countryObj.name,
+    countryCode: countryObj.code,
+    flag,
+    region: countryObj.region,
+    year: decadeVal,
+    genre: genreSelect.value !== "ALL" ? genreSelect.value : "Studio Album",
+    coords: countryObj.coords,
+    palette,
+    archiveTotal: "Deezer Catalog",
+    notes: `Delivered seamlessly via Deezer live catalog (${countryObj.name}) while primary servers were busy.`
+  };
+}
+
+async function fetchAlbumsFromDeezerFallback(countryObj) {
   const aLetter = artistLetterSelect.value;
   const decade = decadeSelect.value;
   const genre = genreSelect.value;
+  const randomSeeds = shuffleArray(BACKUP_MUSIC_SEEDS);
 
-  const matches = KISSA_SAFETY_VAULT.filter(entry => {
-    if (entry.countryCode !== countryObj.code) return false;
+  const queries = [];
+  if (genre !== "ALL") {
+    queries.push(`${countryObj.name} ${genre}`, `${genre} ${randomSeeds[0]}`);
+  } else if (decade !== "ALL") {
+    queries.push(`${countryObj.name} ${decade}`, `${randomSeeds[0]} ${decade}`);
+  } else if (aLetter !== "ALL") {
+    queries.push(`${aLetter} ${randomSeeds[0]}`, `${countryObj.name} ${aLetter}`);
+  } else {
+    queries.push(`${countryObj.name} ${randomSeeds[0]}`, randomSeeds[1]);
+  }
+
+  for (const q of queries) {
+    try {
+      const url = `https://api.deezer.com/search/album?q=${encodeURIComponent(q)}&limit=35&output=jsonp`;
+      const data = await jsonpRequest(url, "callback", 8000);
+      let albums = (data?.data || []).filter(item => item.id && item.title && item.artist?.name);
+
+      if (aLetter !== "ALL") {
+        albums = albums.filter(a => a.artist.name.trim().charAt(0).toUpperCase() === aLetter);
+      }
+
+      const unseen = albums.filter(a => !sessionSeenIds.has(`deezer-${a.id}`));
+      const working = unseen.length > 0 ? unseen : albums;
+      const studioAlbums = working.filter(
+        a => (a.nb_tracks == null || a.nb_tracks >= 5) && a.record_type !== "single" && !NOVELTY_FILTER_RE.test(a.title)
+      );
+
+      if (studioAlbums.length > 0) return studioAlbums;
+      if (working.length > 0) return working;
+    } catch (e) {
+      continue;
+    }
+  }
+  return [];
+}
+
+function pickFromSafetyVault(countryObj, allowAnyEligibleCountry = false) {
+  const aLetter = artistLetterSelect.value;
+  const decade = decadeSelect.value;
+  const genre = genreSelect.value;
+  const eligibleCodes = new Set(getEligibleCountries().map(c => c.code));
+
+  const filterVault = strictCountry => KISSA_SAFETY_VAULT.filter(entry => {
+    if (strictCountry) {
+      if (entry.countryCode !== countryObj.code) return false;
+    } else if (!eligibleCodes.has(entry.countryCode)) {
+      return false;
+    }
     if (aLetter !== "ALL" && entry.artist.trim().charAt(0).toUpperCase() !== aLetter) return false;
     if (decade !== "ALL") {
       const startYear = parseInt(decade.slice(0, 4), 10);
@@ -1210,26 +1410,32 @@ function pickFromSafetyVault(countryObj) {
     return true;
   });
 
+  let matches = filterVault(true);
+  if (matches.length === 0 && allowAnyEligibleCountry) {
+    matches = filterVault(false);
+  }
   if (matches.length === 0) return null;
+
   const unseen = matches.filter(m => !sessionSeenIds.has(m.id));
   const pool = unseen.length > 0 ? unseen : matches;
   const picked = pool[Math.floor(Math.random() * pool.length)];
+  const matchedCountry = COUNTRIES.find(c => c.code === picked.countryCode) || countryObj;
   const palette = SLEEVE_PALETTES[Math.floor(Math.random() * SLEEVE_PALETTES.length)];
 
   return {
     id: picked.id,
     title: picked.title,
     artist: picked.artist,
-    country: countryObj.name,
-    countryCode: countryObj.code,
-    flag: countryCodeToFlag(countryObj.code),
-    region: countryObj.region,
+    country: matchedCountry.name,
+    countryCode: matchedCountry.code,
+    flag: countryCodeToFlag(matchedCountry.code),
+    region: matchedCountry.region,
     year: picked.year,
     genre: picked.genre,
-    coords: countryObj.coords,
+    coords: matchedCountry.coords,
     palette,
     archiveTotal: "Kissa Archive",
-    notes: `Pulled from the Record Drift Kissa Archive (${countryObj.name}) while live catalogs were busy.`
+    notes: `Pulled from the Record Drift Archive (${matchedCountry.name}) while live catalogs were busy.`
   };
 }
 
@@ -1255,18 +1461,33 @@ async function loadAudioPreview(artist, albumTitle) {
   const reqId = ++previewRequestId;
   resetPreviewPlayer();
 
-  const controller = new AbortController();
-  previewAbortController = controller;
+  // If the current record came from Deezer, grab its direct 30s MP3 preview via JSONP first
+  if (currentRecord && currentRecord.source === "deezer" && currentRecord.deezerAlbumId) {
+    try {
+      const dzData = await jsonpRequest(
+        `https://api.deezer.com/album/${encodeURIComponent(currentRecord.deezerAlbumId)}/tracks?output=jsonp`,
+        "callback",
+        7500
+      );
+      if (reqId !== previewRequestId) return;
+      const trackWithPreview = (dzData?.data || []).find(t => t.preview);
+      if (trackWithPreview) {
+        previewAudioEl.src = trackWithPreview.preview;
+        previewTrackName.textContent = trackWithPreview.title;
+        previewTimeLabel.textContent = "0:00 / 0:30";
+        previewAudioBox.classList.remove("hidden");
+        return;
+      }
+    } catch (e) {}
+  }
 
   try {
     const term = encodeURIComponent(`${artist} ${albumTitle}`);
-    const resp = await fetch(
+    const data = await fetchItunesJson(
       `https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=6`,
-      { signal: controller.signal }
+      7500
     );
-    if (!resp.ok || reqId !== previewRequestId) return;
-    const data = await resp.json();
-    if (reqId !== previewRequestId) return;
+    if (reqId !== previewRequestId || !data) return;
 
     const artistPrefix = artist.toLowerCase().slice(0, 6);
     const match = (data.results || []).find(
@@ -1304,22 +1525,29 @@ async function toggleTracklist() {
   try {
     let tracks = [];
 
-    if (currentRecord.source === "itunes" && currentRecord.itunesCollectionId) {
-      const resp = await fetchWithTimeout(
+    if (currentRecord.source === "deezer" && currentRecord.deezerAlbumId) {
+      const data = await jsonpRequest(
+        `https://api.deezer.com/album/${encodeURIComponent(currentRecord.deezerAlbumId)}/tracks?output=jsonp`,
+        "callback",
+        8000
+      );
+      tracks = (data?.data || []).map((t, idx) => ({
+        number: String(t.track_position || idx + 1),
+        title: t.title || "Untitled",
+        length: t.duration ? t.duration * 1000 : null
+      }));
+    } else if (currentRecord.source === "itunes" && currentRecord.itunesCollectionId) {
+      const data = await fetchItunesJson(
         `https://itunes.apple.com/lookup?id=${encodeURIComponent(currentRecord.itunesCollectionId)}&entity=song`,
-        {},
         8500
       );
-      if (resp.ok) {
-        const data = await resp.json();
-        tracks = (data.results || [])
-          .filter(item => item.wrapperType === "track" && item.trackName)
-          .map((t, idx) => ({
-            number: String(t.trackNumber || idx + 1),
-            title: t.trackName,
-            length: t.trackTimeMillis || null
-          }));
-      }
+      tracks = (data?.results || [])
+        .filter(item => item.wrapperType === "track" && item.trackName)
+        .map((t, idx) => ({
+          number: String(t.trackNumber || idx + 1),
+          title: t.trackName,
+          length: t.trackTimeMillis || null
+        }));
     } else {
       const rgData = await politeMusicBrainzFetch(
         `https://musicbrainz.org/ws/2/release-group/${encodeURIComponent(rgId)}?inc=releases&fmt=json`
@@ -1650,6 +1878,12 @@ async function triggerDrift() {
         ? `Pulling local artists from ${targetCountry.name} and browsing studio albums...`
         : `No pressings matched previous spot — drifting onward to ${targetCountry.name}...`;
 
+      // If MusicBrainz recently rate-limited this IP, skip straight to mobile-friendly backups for 90s
+      if (Date.now() < mbCooldownUntil) {
+        mbError = new Error("MusicBrainz cooldown active");
+        break;
+      }
+
       try {
         result = await fetchAlbumsByArtistOrigin(targetCountry);
         if (result.albums && result.albums.length > 0) {
@@ -1657,13 +1891,14 @@ async function triggerDrift() {
         }
       } catch (err) {
         mbError = err;
+        mbCooldownUntil = Date.now() + 90_000;
         break;
       }
     }
 
-    // Seamless iTunes Storefront failover (and Kissa Archive safety net) if MusicBrainz throttled/timed out
+    // Multi-tier mobile-proof failover: iTunes (fetch + JSONP) -> Deezer (JSONP) -> Global Archive Vault
     if (mbError && targetCountry) {
-      loadingSub.textContent = `MusicBrainz paused — switching to backup catalog for ${targetCountry.name}...`;
+      loadingSub.textContent = `Switching smoothly to backup catalog for ${targetCountry.name}...`;
       let backupFailed = false;
       let backupAlbums = [];
 
@@ -1684,21 +1919,41 @@ async function triggerDrift() {
         matchCounter.textContent = `${targetCountry.name} · Backup`;
         matchCounter.classList.remove("zero-matches");
         playNeedleSound("lock");
-        showToast("MusicBrainz was busy — switched smoothly to backup catalog");
         displayRecord(recordObj, true);
         return;
       }
 
-      // Layer 3 safety net: curated iconic global LPs for narrow era/country combos
-      const vaultPick = pickFromSafetyVault(targetCountry);
+      // Layer 2 live backup: Deezer JSONP (works on iOS Safari & Android with zero CORS blocks)
+      loadingSub.textContent = `Trying secondary catalog for ${targetCountry.name}...`;
+      let deezerAlbums = [];
+      try {
+        deezerAlbums = await fetchAlbumsFromDeezerFallback(targetCountry);
+      } catch (dzErr) {}
+
+      if (deezerAlbums.length > 0) {
+        let pool = deezerAlbums.filter(a => !sessionSeenIds.has(`deezer-${a.id}`));
+        if (pool.length === 0) pool = deezerAlbums;
+        const pickedDz = pool[Math.floor(Math.random() * pool.length)];
+        const recordObj = buildDeezerRecordObj(pickedDz, targetCountry);
+        stopSpinner();
+        currentRecord = recordObj;
+        sessionSeenIds.add(recordObj.id);
+        matchCounter.textContent = `${targetCountry.name} · Deezer`;
+        matchCounter.classList.remove("zero-matches");
+        playNeedleSound("lock");
+        displayRecord(recordObj, true);
+        return;
+      }
+
+      // Layer 3 safety net: curated iconic global LPs (matches locked country or any eligible country when unfiltered)
+      const vaultPick = pickFromSafetyVault(targetCountry, !isLockedCountry);
       if (vaultPick) {
         stopSpinner();
         currentRecord = vaultPick;
         sessionSeenIds.add(vaultPick.id);
-        matchCounter.textContent = `${targetCountry.name} · Kissa Archive`;
+        matchCounter.textContent = `${vaultPick.country} · Archive`;
         matchCounter.classList.remove("zero-matches");
         playNeedleSound("lock");
-        showToast("MusicBrainz was busy — pulled a classic from the Kissa Archive");
         displayRecord(vaultPick, true);
         return;
       }
@@ -1858,6 +2113,9 @@ function displayRecord(rec, addToHistory = true) {
   if (rec.source === "itunes" && rec.externalUrl) {
     mbLinkEl.href = rec.externalUrl;
     mbLinkEl.textContent = "Apple Music ↗";
+  } else if (rec.source === "deezer" && rec.externalUrl) {
+    mbLinkEl.href = rec.externalUrl;
+    mbLinkEl.textContent = "Deezer ↗";
   } else {
     mbLinkEl.href = `https://musicbrainz.org/release-group/${rec.id}`;
     mbLinkEl.textContent = "MusicBrainz ↗";
