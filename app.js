@@ -1869,6 +1869,15 @@ function displayRecord(rec, addToHistory = true) {
     recordSessionSpin(rec);
   }
 
+  // On stacked phone/tablet screens, scroll the discovered LP stand cleanly into view
+  if (window.innerWidth <= 1020) {
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    });
+  }
+
   loadAudioPreview(rec.artist, rec.title);
 }
 
@@ -1913,6 +1922,7 @@ resetFiltersBtn.addEventListener("click", resetAllFilters);
 alertResetBtn.addEventListener("click", resetAllFilters);
 alertRetryBtn.addEventListener("click", triggerDrift);
 driftBtn.addEventListener("click", triggerDrift);
+vinylDisc.addEventListener("click", triggerDrift);
 
 document.querySelectorAll(".preset-pill").forEach(btn => {
   btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
