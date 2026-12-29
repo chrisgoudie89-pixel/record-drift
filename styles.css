@@ -132,8 +132,9 @@ body {
 }
 
 .jp-sub {
-  font-family: var(--font-jp);
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
   color: var(--brass);
 }
@@ -960,9 +961,9 @@ select option {
 }
 
 .stand-jp {
-  font-family: var(--font-jp);
-  font-size: 0.85rem;
-  letter-spacing: 0.22em;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
   color: var(--brass);
 }
 
@@ -1082,11 +1083,11 @@ select option {
 }
 
 .obi-jp {
-  font-family: var(--font-jp);
-  font-size: 0.66rem;
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
   font-weight: 600;
   writing-mode: vertical-rl;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: #17110c;
 }
 

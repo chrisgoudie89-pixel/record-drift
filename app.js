@@ -1137,11 +1137,11 @@ async function fetchAlbumsFromItunesFallback(countryObj) {
   let bestFallbackPool = [];
 
   for (const term of seedTerms) {
-    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${encodeURIComponent(countryObj.code.toLowerCase())}&media=music&entity=album&limit=50`;
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${encodeURIComponent(countryObj.code.toLowerCase())}&lang=en_us&media=music&entity=album&limit=50`;
     let resp = await fetchWithTimeout(url, {}, 8500);
     if (!resp.ok) {
       const globalTerm = genre !== "ALL" ? `${countryObj.name} ${genre}` : `${countryObj.name} ${term}`;
-      const globalUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(globalTerm)}&media=music&entity=album&limit=50`;
+      const globalUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(globalTerm)}&lang=en_us&media=music&entity=album&limit=50`;
       resp = await fetchWithTimeout(globalUrl, {}, 8500);
       if (!resp.ok) continue;
     }
