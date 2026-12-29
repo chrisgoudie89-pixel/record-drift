@@ -898,6 +898,9 @@ select:focus-visible,
 
 .spin-thumb-btn {
   flex: 0 0 128px;
+  width: 128px;
+  min-width: 128px;
+  max-width: 128px;
   background: none;
   border: none;
   padding: 0;

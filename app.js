@@ -281,6 +281,13 @@ function countryCodeToFlag(code) {
   return String.fromCodePoint(...[...upper].map(c => 127397 + c.charCodeAt(0)));
 }
 
+// Cover art URL for a record. Backup-catalog records carry their own cover; archive records have none.
+function getCoverUrl(rec, size = 500) {
+  if (rec.coverUrl) return rec.coverUrl;
+  if (rec.source === "archive") return "";
+  return `https://coverartarchive.org/release-group/${rec.id}/front-${size}`;
+}
+
 function parseCoords(coordsStr) {
   if (!coordsStr) return null;
   const m = coordsStr.match(/LAT\s+([\d.]+)°([NS])\s+•\s+LNG\s+([\d.]+)°([EW])/);
@@ -536,7 +543,7 @@ function renderCrateDrawer() {
     art.textContent = item.flag;
 
     const img = document.createElement("img");
-    img.src = item.coverUrl || `https://coverartarchive.org/release-group/${item.id}/front-250`;
+    img.src = getCoverUrl(item, 250);
     img.alt = "";
     img.loading = "lazy";
     img.onerror = () => img.remove();
@@ -636,6 +643,8 @@ function syncUrlParams(albumRecord = null) {
       params.set("itunes", String(albumRecord.itunesCollectionId));
     } else if (albumRecord.source === "deezer" && albumRecord.deezerAlbumId) {
       params.set("deezer", String(albumRecord.deezerAlbumId));
+    } else if (albumRecord.source === "archive") {
+      // Archive picks have no direct-link ID; the link keeps the current filters only.
     } else {
       params.set("album", albumRecord.id);
     }
@@ -1204,7 +1213,8 @@ function buildItunesRecordObj(album, countryObj, poolLabel = "iTunes Backup") {
     coords: countryObj.coords,
     palette,
     archiveTotal: poolLabel,
-    notes: `Delivered seamlessly via iTunes Backup Catalog (${countryObj.name} storefront) while MusicBrainz was busy.`
+    unverifiedOrigin: true,
+    notes: `From the ${countryObj.name} store on Apple Music. The artist may not be from ${countryObj.name}.`
   };
 }
 
@@ -1342,7 +1352,8 @@ function buildDeezerRecordObj(album, countryObj) {
     coords: countryObj.coords,
     palette,
     archiveTotal: "Deezer Catalog",
-    notes: `Delivered seamlessly via Deezer live catalog (${countryObj.name}) while primary servers were busy.`
+    unverifiedOrigin: true,
+    notes: `Found on Deezer while searching for ${countryObj.name}. The artist may not be from ${countryObj.name}.`
   };
 }
 
@@ -1434,8 +1445,9 @@ function pickFromSafetyVault(countryObj, allowAnyEligibleCountry = false) {
     genre: picked.genre,
     coords: matchedCountry.coords,
     palette,
-    archiveTotal: "Kissa Archive",
-    notes: `Pulled from the Record Drift Archive (${matchedCountry.name}) while live catalogs were busy.`
+    source: "archive",
+    archiveTotal: "From the archive",
+    notes: `A classic from ${matchedCountry.name}, picked from the Record Drift archive.`
   };
 }
 
@@ -1525,7 +1537,9 @@ async function toggleTracklist() {
   try {
     let tracks = [];
 
-    if (currentRecord.source === "deezer" && currentRecord.deezerAlbumId) {
+    if (currentRecord.source === "archive") {
+      tracks = [];
+    } else if (currentRecord.source === "deezer" && currentRecord.deezerAlbumId) {
       const data = await jsonpRequest(
         `https://api.deezer.com/album/${encodeURIComponent(currentRecord.deezerAlbumId)}/tracks?output=jsonp`,
         "callback",
@@ -1787,7 +1801,7 @@ function renderRecentSpins() {
     art.style.background = `linear-gradient(135deg, ${item.palette[0]} 0%, ${item.palette[1]} 100%)`;
 
     const img = document.createElement("img");
-    img.src = item.coverUrl || `https://coverartarchive.org/release-group/${item.id}/front-250`;
+    img.src = getCoverUrl(item, 250);
     img.alt = "";
     img.loading = "lazy";
     img.onerror = () => img.remove();
@@ -2088,14 +2102,21 @@ function displayRecord(rec, addToHistory = true) {
       coverImg.classList.add("hidden");
     }
   };
-  coverImg.src = rec.coverUrl || `https://coverartarchive.org/release-group/${rec.id}/front-500`;
+  const coverSrc = getCoverUrl(rec, 500);
+  if (coverSrc) {
+    coverImg.src = coverSrc;
+  } else {
+    coverImg.removeAttribute("src");
+  }
 
   document.getElementById("sleeveYear").textContent = rec.year;
   document.getElementById("sleeveFlag").textContent = rec.flag;
   document.getElementById("sleeveArtist").textContent = rec.artist;
   document.getElementById("sleeveTitle").textContent = rec.title;
 
-  document.getElementById("countryBadge").textContent = `${rec.flag} ${rec.country}`;
+  document.getElementById("countryBadge").textContent = rec.unverifiedOrigin
+    ? `${rec.flag} ${rec.country} store`
+    : `${rec.flag} ${rec.country}`;
   document.getElementById("yearTag").textContent = rec.year;
   document.getElementById("regionTag").textContent = rec.region;
   document.getElementById("archiveTotalBadge").textContent = rec.archiveTotal;
@@ -2116,6 +2137,9 @@ function displayRecord(rec, addToHistory = true) {
   } else if (rec.source === "deezer" && rec.externalUrl) {
     mbLinkEl.href = rec.externalUrl;
     mbLinkEl.textContent = "Deezer ↗";
+  } else if (rec.source === "archive") {
+    mbLinkEl.href = `https://musicbrainz.org/search?type=release_group&query=${encodeURIComponent(`${rec.artist} ${rec.title}`)}`;
+    mbLinkEl.textContent = "MusicBrainz ↗";
   } else {
     mbLinkEl.href = `https://musicbrainz.org/release-group/${rec.id}`;
     mbLinkEl.textContent = "MusicBrainz ↗";
