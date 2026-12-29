@@ -573,26 +573,26 @@ body {
 
 .meter-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 0.4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.14rem;
+  margin-bottom: 0.42rem;
 }
 
 .meter-label {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
   color: var(--cream-dim);
-  flex-shrink: 0;
 }
 
 .meter-value {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
   color: var(--brass-bright);
   text-shadow: 0 0 10px rgba(232, 145, 53, 0.45);
+  width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

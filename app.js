@@ -223,9 +223,41 @@ const PRESETS = {
 };
 
 const CRATE_STORAGE_KEY = "recordDriftCrate_v1";
-const MB_ARTIST_CACHE_KEY = "recordDriftMbArtists_v1";
+const MB_ARTIST_CACHE_KEY = "recordDriftMbArtists_v2";
 const MB_ALBUM_CACHE_KEY = "recordDriftMbAlbums_v1";
+const MB_COUNT_CACHE_KEY = "recordDriftMbCounts_v1";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+// Diverse musical seed words for genuinely varied iTunes Storefront backup digging
+const BACKUP_MUSIC_SEEDS = [
+  "jazz", "soul", "funk", "folk", "rock", "blues", "acoustic", "quartet",
+  "trio", "sessions", "midnight", "groove", "guitar", "piano", "brass",
+  "rhythm", "dub", "synth", "ambient", "indie", "bossa", "fusion",
+  "orchestra", "echo", "horizon", "velvet", "electric", "moon", "sun", "river"
+];
+
+const NOVELTY_FILTER_RE = /(national anthem|karaoke|lullaby|ringtone|sound effects|backing track|tribute to|\-\s*single$|\-\s*ep$)/i;
+
+// Last-resort real vinyl vault (with authentic MusicBrainz Release-Group IDs)
+// Used ONLY if MusicBrainz is down AND iTunes returns 0 strict matches for an era/country filter.
+const KISSA_SAFETY_VAULT = [
+  { id: "64d6d165-1b3a-3f98-8b27-d77e2d6e7b30", title: "For You", artist: "Tatsuro Yamashita", countryCode: "JP", year: "1982", genre: "city pop / funk / boogie" },
+  { id: "a3f53a45-5b5a-31e4-927b-4191be9e5b27", title: "Mint Jams", artist: "Casiopea", countryCode: "JP", year: "1982", genre: "jazz fusion / funk" },
+  { id: "90a7a4f7-5b6d-38d5-8c05-3e1c9d4d2c71", title: "Through the Looking Glass", artist: "Midori Takada", countryCode: "JP", year: "1983", genre: "ambient / minimalism / percussion" },
+  { id: "8424d09e-959d-3d95-92b7-4c362e78b73e", title: "Timely!!", artist: "Anri", countryCode: "JP", year: "1983", genre: "city pop / synth-pop" },
+  { id: "1c764c30-074e-33db-a5c7-470c702b4f21", title: "Scenery", artist: "Ryo Fukui", countryCode: "JP", year: "1976", genre: "jazz / hard bop" },
+  { id: "43f58f51-6e3f-3447-b730-3d827e30bc8f", title: "Cat", artist: "Hiroshi Suzuki", countryCode: "JP", year: "1975", genre: "jazz / jazz fusion" },
+  { id: "f1215e9d-606c-3b09-9d51-e6fc80c0d3ad", title: "A Tábua de Esmeralda", artist: "Jorge Ben", countryCode: "BR", year: "1974", genre: "mpb / samba rock / funk" },
+  { id: "9f7d7677-f844-39e4-bd4e-2e8e8b651153", title: "Clube da Esquina", artist: "Milton Nascimento & Lô Borges", countryCode: "BR", year: "1972", genre: "mpb / psychedelic folk" },
+  { id: "c1b29927-4468-3ef2-8b91-a21c3406d1a4", title: "Arthur Verocai", artist: "Arthur Verocai", countryCode: "BR", year: "1972", genre: "mpb / jazz / orchestral soul" },
+  { id: "2c7f232c-51cc-3f02-a3e8-1d75c0635d93", title: "Racional, Vol. 1", artist: "Tim Maia", countryCode: "BR", year: "1975", genre: "soul / funk / mpb" },
+  { id: "789982c0-74eb-3a2d-8851-e4b60b6cb2f2", title: "Mulatu of Ethiopia", artist: "Mulatu Astatke", countryCode: "ET", year: "1972", genre: "ethio-jazz / funk" },
+  { id: "e3b9731b-3a94-39db-bb34-000a08414592", title: "Hailu Mergia & His Classical Instrument", artist: "Hailu Mergia", countryCode: "ET", year: "1985", genre: "ethio-jazz / synth / accordion" },
+  { id: "3ef7f418-88f4-319f-b863-50dc34729992", title: "Ágætis byrjun", artist: "Sigur Rós", countryCode: "IS", year: "1999", genre: "post-rock / ambient" },
+  { id: "c5b92074-d00d-3a6a-a18a-5d06d0779b5b", title: "Surprise Surprise", artist: "Mezzoforte", countryCode: "IS", year: "1982", genre: "jazz fusion / funk" },
+  { id: "6921495b-c858-34fb-9214-272eb69f0628", title: "King Tubbys Meets Rockers Uptown", artist: "Augustus Pablo", countryCode: "JM", year: "1976", genre: "dub / reggae" },
+  { id: "7df54006-7827-35b1-9f35-b29b4a772a90", title: "Super Ape", artist: "The Upsetters", countryCode: "JM", year: "1976", genre: "dub / reggae" }
+];
 
 function countryCodeToFlag(code) {
   if (!code || code.length !== 2) return "🌍";
@@ -329,7 +361,9 @@ let clearCrateArmed = false;
 
 const artistListCache = loadPersistentCache(MB_ARTIST_CACHE_KEY);
 const artistAlbumsCache = loadPersistentCache(MB_ALBUM_CACHE_KEY);
+const artistCountCache = loadPersistentCache(MB_COUNT_CACHE_KEY);
 const tracklistCache = new Map();
+const sessionSeenIds = new Set();
 let recentSpins = [];
 let savedCrate = loadCrateFromStorage();
 
@@ -1076,20 +1110,38 @@ async function fetchAlbumsFromItunesFallback(countryObj) {
   const decade = decadeSelect.value;
   const genre = genreSelect.value;
 
+  // Build truly randomized, decade-aware & genre-aware search terms
+  const randomSeeds = shuffleArray(BACKUP_MUSIC_SEEDS);
   const seedTerms = [];
-  if (genre !== "ALL") {
-    seedTerms.push(genre, `${countryObj.name} ${genre}`);
+
+  if (decade !== "ALL") {
+    const startYear = parseInt(decade.slice(0, 4), 10);
+    const decadeYears = shuffleArray(Array.from({ length: 10 }, (_, idx) => String(startYear + idx)));
+    if (genre !== "ALL") {
+      seedTerms.push(`${genre} ${decadeYears[0]}`, `${genre} ${decade}`, genre);
+    } else if (aLetter !== "ALL") {
+      seedTerms.push(`${aLetter} ${decadeYears[0]}`, `${aLetter} ${decade}`, aLetter);
+    } else {
+      seedTerms.push(`${randomSeeds[0]} ${decadeYears[0]}`, `${decadeYears[1]}`, `${randomSeeds[1]} ${decade}`);
+    }
+  } else if (genre !== "ALL") {
+    seedTerms.push(`${genre} ${randomSeeds[0]}`, genre, `${countryObj.name} ${genre}`);
   } else if (aLetter !== "ALL") {
-    seedTerms.push(aLetter);
+    const vowels = shuffleArray(["a", "e", "i", "o", "u", "r", "n", "s"]);
+    seedTerms.push(`${aLetter.toLowerCase()}${vowels[0]}`, `${aLetter.toLowerCase()}${vowels[1]}`, aLetter);
   } else {
-    seedTerms.push(countryObj.name, "album");
+    // Use randomized musical seeds in the country's storefront instead of repeating the country name
+    seedTerms.push(randomSeeds[0], randomSeeds[1], randomSeeds[2]);
   }
+
+  let bestFallbackPool = [];
 
   for (const term of seedTerms) {
     const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${encodeURIComponent(countryObj.code.toLowerCase())}&media=music&entity=album&limit=50`;
     let resp = await fetchWithTimeout(url, {}, 8500);
     if (!resp.ok) {
-      const globalUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(`${countryObj.name} ${genre !== "ALL" ? genre : ""}`.trim())}&media=music&entity=album&limit=50`;
+      const globalTerm = genre !== "ALL" ? `${countryObj.name} ${genre}` : `${countryObj.name} ${term}`;
+      const globalUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(globalTerm)}&media=music&entity=album&limit=50`;
       resp = await fetchWithTimeout(globalUrl, {}, 8500);
       if (!resp.ok) continue;
     }
@@ -1119,12 +1171,66 @@ async function fetchAlbumsFromItunesFallback(countryObj) {
       });
     }
 
-    if (albums.length > 0) {
-      return albums;
+    if (albums.length === 0) continue;
+
+    // Filter out already-seen session albums and prefer genuine full-length studio albums over singles/anthems
+    const unseen = albums.filter(a => !sessionSeenIds.has(`itunes-${a.collectionId}`));
+    const working = unseen.length > 0 ? unseen : albums;
+
+    const realStudioAlbums = working.filter(
+      a => (a.trackCount == null || a.trackCount >= 5) && !NOVELTY_FILTER_RE.test(a.collectionName)
+    );
+
+    if (realStudioAlbums.length > 0) {
+      return realStudioAlbums;
+    }
+
+    if (bestFallbackPool.length === 0) {
+      bestFallbackPool = working;
     }
   }
 
-  return [];
+  return bestFallbackPool;
+}
+
+function pickFromSafetyVault(countryObj) {
+  const aLetter = artistLetterSelect.value;
+  const decade = decadeSelect.value;
+  const genre = genreSelect.value;
+
+  const matches = KISSA_SAFETY_VAULT.filter(entry => {
+    if (entry.countryCode !== countryObj.code) return false;
+    if (aLetter !== "ALL" && entry.artist.trim().charAt(0).toUpperCase() !== aLetter) return false;
+    if (decade !== "ALL") {
+      const startYear = parseInt(decade.slice(0, 4), 10);
+      const y = parseInt(entry.year, 10);
+      if (Number.isNaN(y) || y < startYear || y > startYear + 9) return false;
+    }
+    if (genre !== "ALL" && !entry.genre.toLowerCase().includes(genre.toLowerCase())) return false;
+    return true;
+  });
+
+  if (matches.length === 0) return null;
+  const unseen = matches.filter(m => !sessionSeenIds.has(m.id));
+  const pool = unseen.length > 0 ? unseen : matches;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  const palette = SLEEVE_PALETTES[Math.floor(Math.random() * SLEEVE_PALETTES.length)];
+
+  return {
+    id: picked.id,
+    title: picked.title,
+    artist: picked.artist,
+    country: countryObj.name,
+    countryCode: countryObj.code,
+    flag: countryCodeToFlag(countryObj.code),
+    region: countryObj.region,
+    year: picked.year,
+    genre: picked.genre,
+    coords: countryObj.coords,
+    palette,
+    archiveTotal: "Kissa Archive",
+    notes: `Pulled from the Record Drift Kissa Archive (${countryObj.name}) while live catalogs were busy.`
+  };
 }
 
 // 30s Listening Deck Preview
@@ -1289,13 +1395,25 @@ function renderTracklist(tracks) {
   tracklistBtnLabel.textContent = "Hide Tracks";
 }
 
-// Primary MusicBrainz artist-origin album discovery
+// Primary MusicBrainz artist-origin album discovery with TRUE DEEP RANDOM OFFSETS
 async function fetchAlbumsByArtistOrigin(countryObj) {
   const aLetter = artistLetterSelect.value;
   const decade = decadeSelect.value;
   const genre = genreSelect.value;
 
-  const artistCacheKey = `${countryObj.code}|${aLetter}|${genre}`;
+  const baseKey = `${countryObj.code}|${aLetter}|${genre}`;
+  const knownCountEntry = artistCountCache.get(baseKey);
+  const pageSize = 50;
+
+  // Choose a truly random catalog offset across up to 10,000 artists whenever total count is known!
+  let offset = 0;
+  if (knownCountEntry && knownCountEntry.totalArtists > pageSize) {
+    const maxOffset = Math.min(knownCountEntry.totalArtists - pageSize, 9500);
+    const totalPages = Math.max(1, Math.floor(maxOffset / pageSize) + 1);
+    offset = Math.floor(Math.random() * totalPages) * pageSize;
+  }
+
+  const artistCacheKey = `${baseKey}|off:${offset}`;
   let artistEntry = artistListCache.get(artistCacheKey);
 
   if (!artistEntry) {
@@ -1308,7 +1426,7 @@ async function fetchAlbumsByArtistOrigin(countryObj) {
     }
 
     const artistQuery = artistQueryParts.join(" AND ");
-    const artistUrl = `https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent(artistQuery)}&limit=100&fmt=json`;
+    const artistUrl = `https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent(artistQuery)}&limit=${pageSize}&offset=${offset}&fmt=json`;
     const artistData = await politeMusicBrainzFetch(artistUrl);
 
     let artists = artistData.artists || [];
@@ -1316,9 +1434,13 @@ async function fetchAlbumsByArtistOrigin(countryObj) {
       artists = artists.filter(a => a.name && a.name.trim().charAt(0).toUpperCase() === aLetter);
     }
 
+    const totalArtists = artistData.count || artists.length;
+    artistCountCache.set(baseKey, { ts: Date.now(), totalArtists });
+    savePersistentCache(MB_COUNT_CACHE_KEY, artistCountCache, 60);
+
     artistEntry = {
       ts: Date.now(),
-      totalArtists: artistData.count || artists.length,
+      totalArtists,
       artists: artists.map(a => ({
         id: a.id,
         name: a.name,
@@ -1329,7 +1451,7 @@ async function fetchAlbumsByArtistOrigin(countryObj) {
 
     if (artists.length > 0) {
       artistListCache.set(artistCacheKey, artistEntry);
-      savePersistentCache(MB_ARTIST_CACHE_KEY, artistListCache, 24);
+      savePersistentCache(MB_ARTIST_CACHE_KEY, artistListCache, 32);
     }
   }
 
@@ -1337,13 +1459,12 @@ async function fetchAlbumsByArtistOrigin(countryObj) {
     return { totalArtists: 0, albums: [] };
   }
 
+  // Shuffle artists on this random page and prioritize fresh/unseen artists for true variety
   const shuffled = shuffleArray(artistEntry.artists);
-  const cachedAll = shuffled.filter(a => artistAlbumsCache.has(a.id));
   const freshAll = shuffled.filter(a => !artistAlbumsCache.has(a.id));
-  const maxFresh = decade !== "ALL" ? 2 : 1;
-  const candidates = cachedAll.length >= 5
-    ? [...cachedAll.slice(0, 3), ...freshAll.slice(0, 1)]
-    : [...freshAll.slice(0, maxFresh), ...cachedAll.slice(0, 2)];
+  const cachedAll = shuffled.filter(a => artistAlbumsCache.has(a.id));
+  const maxFresh = decade !== "ALL" ? 3 : 2;
+  const candidates = [...freshAll.slice(0, maxFresh), ...cachedAll.slice(0, 2)];
 
   let collectedAlbums = [];
 
@@ -1361,7 +1482,7 @@ async function fetchAlbumsByArtistOrigin(countryObj) {
         tags: (rg.tags || []).slice(0, 4)
       }));
       artistAlbumsCache.set(artist.id, { ts: Date.now(), rgs });
-      savePersistentCache(MB_ALBUM_CACHE_KEY, artistAlbumsCache, 60);
+      savePersistentCache(MB_ALBUM_CACHE_KEY, artistAlbumsCache, 80);
     }
 
     const matchingRgs = rgs.filter(rg => {
@@ -1540,19 +1661,26 @@ async function triggerDrift() {
       }
     }
 
-    // Seamless iTunes Storefront failover if MusicBrainz throttled/timed out
+    // Seamless iTunes Storefront failover (and Kissa Archive safety net) if MusicBrainz throttled/timed out
     if (mbError && targetCountry) {
       loadingSub.textContent = `MusicBrainz paused — switching to backup catalog for ${targetCountry.name}...`;
-      const backupAlbums = await fetchAlbumsFromItunesFallback(targetCountry);
+      let backupFailed = false;
+      let backupAlbums = [];
+
+      try {
+        backupAlbums = await fetchAlbumsFromItunesFallback(targetCountry);
+      } catch (itunesErr) {
+        backupFailed = true;
+      }
+
       if (backupAlbums.length > 0) {
-        let pool = backupAlbums;
-        if (pool.length > 1 && currentRecord && currentRecord.itunesCollectionId) {
-          pool = pool.filter(a => a.collectionId !== currentRecord.itunesCollectionId);
-        }
+        let pool = backupAlbums.filter(a => !sessionSeenIds.has(`itunes-${a.collectionId}`));
+        if (pool.length === 0) pool = backupAlbums;
         const pickedBackup = pool[Math.floor(Math.random() * pool.length)];
         const recordObj = buildItunesRecordObj(pickedBackup, targetCountry, "iTunes Backup");
         stopSpinner();
         currentRecord = recordObj;
+        sessionSeenIds.add(recordObj.id);
         matchCounter.textContent = `${targetCountry.name} · Backup`;
         matchCounter.classList.remove("zero-matches");
         playNeedleSound("lock");
@@ -1560,7 +1688,25 @@ async function triggerDrift() {
         displayRecord(recordObj, true);
         return;
       }
-      throw mbError;
+
+      // Layer 3 safety net: curated iconic global LPs for narrow era/country combos
+      const vaultPick = pickFromSafetyVault(targetCountry);
+      if (vaultPick) {
+        stopSpinner();
+        currentRecord = vaultPick;
+        sessionSeenIds.add(vaultPick.id);
+        matchCounter.textContent = `${targetCountry.name} · Kissa Archive`;
+        matchCounter.classList.remove("zero-matches");
+        playNeedleSound("lock");
+        showToast("MusicBrainz was busy — pulled a classic from the Kissa Archive");
+        displayRecord(vaultPick, true);
+        return;
+      }
+
+      if (backupFailed) {
+        throw mbError;
+      }
+      result = { totalArtists: 0, albums: [] };
     }
 
     if (!result || !result.albums || result.albums.length === 0) {
@@ -1576,7 +1722,8 @@ async function triggerDrift() {
       return;
     }
 
-    let pool = result.albums;
+    let pool = result.albums.filter(entry => !sessionSeenIds.has(entry.rg.id));
+    if (pool.length === 0) pool = result.albums;
     if (pool.length > 1 && currentRecord) {
       pool = pool.filter(entry => entry.rg.id !== currentRecord.id);
     }
@@ -1618,6 +1765,7 @@ async function triggerDrift() {
 
     stopSpinner();
     currentRecord = recordObj;
+    sessionSeenIds.add(recordObj.id);
     matchCounter.textContent = `${result.totalArtists.toLocaleString()} Artists · ${targetCountry.name}`;
     matchCounter.classList.remove("zero-matches");
     playNeedleSound("lock");
