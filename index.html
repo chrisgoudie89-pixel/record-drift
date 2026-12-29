@@ -4,15 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Primary SEO Meta Tags -->
   <title>Record Drift — Global Vinyl Listening Deck</title>
   <meta name="title" content="Record Drift — Global Vinyl Listening Deck" />
   <meta name="description" content="Drop the needle on a global turntable. Unearth real studio albums from 196 countries across any decade and genre." />
   <link rel="canonical" href="https://recorddrift.com/" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#120e0b" />
+  <meta name="theme-color" content="#100f0d" />
 
-  <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://recorddrift.com/" />
   <meta property="og:site_name" content="Record Drift" />
@@ -22,54 +20,29 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
-  <!-- Twitter / X Card Preview -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://recorddrift.com/" />
   <meta name="twitter:title" content="Record Drift — Global Vinyl Listening Deck" />
   <meta name="twitter:description" content="Drop the needle on a global turntable. Unearth real studio albums from 196 countries across any decade and genre." />
   <meta name="twitter:image" content="https://recorddrift.com/preview.png" />
 
-  <!-- Vinyl Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23120e0b' stroke='%23d89f52' stroke-width='3.5'/><circle cx='32' cy='32' r='10' fill='%23d89f52'/><circle cx='32' cy='32' r='3' fill='%23120e0b'/></svg>" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23100f0d'/><circle cx='32' cy='32' r='22' fill='none' stroke='%23f0e9dd' stroke-width='1.5' opacity='.35'/><circle cx='32' cy='32' r='9' fill='%23e0a64a'/><circle cx='32' cy='32' r='2.5' fill='%23100f0d'/></svg>" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="room-grain" aria-hidden="true"></div>
-  <div class="lamp-glow" aria-hidden="true"></div>
-
-  <div class="kissa-shell">
-    <!-- MINIMAL ARCHITECTURAL TOP RAIL -->
-    <header class="top-rail">
-      <div class="brand-lockup">
-        <div class="brand-mark" aria-hidden="true">
-          <span class="brand-mark-inner"></span>
-        </div>
-        <div class="brand-titles">
-          <div class="brand-kicker-row">
-            <span class="jp-sub">ANALOG VINYL DECK</span>
-            <span class="rail-sep">·</span>
-            <span class="on-air-pill"><span class="tube-lamp" aria-hidden="true"></span>ON AIR · 196 COUNTRIES</span>
-          </div>
-          <h1>RECORD DRIFT</h1>
-        </div>
-      </div>
-
-      <div class="rail-controls">
-        <button id="crateToggleBtn" class="hw-btn" type="button" aria-expanded="false" aria-controls="crateDrawer" title="Open your saved record crate">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 7h16l-1.5 12.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 7z" />
-            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            <line x1="9" y1="12" x2="15" y2="12" />
-          </svg>
-          <span>CRATE</span>
-          <span id="crateCountBadge" class="hw-count">0</span>
+  <div class="page">
+    <header class="masthead">
+      <h1 class="wordmark">Record Drift</h1>
+      <nav class="masthead-nav" aria-label="Site controls">
+        <button id="crateToggleBtn" class="nav-btn" type="button" aria-expanded="false" aria-controls="crateDrawer" title="Open your saved records">
+          <span>Crate</span>
+          <span id="crateCountBadge" class="count">0</span>
         </button>
-
-        <button id="audioToggleBtn" class="hw-btn" type="button" aria-pressed="true" title="Toggle analog deck sound effects">
+        <button id="audioToggleBtn" class="nav-btn" type="button" aria-pressed="true" title="Toggle deck sounds">
           <span id="audioIcon" class="btn-svg" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
@@ -77,83 +50,47 @@
               <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
             </svg>
           </span>
-          <span class="btn-label">SFX ON</span>
+          <span class="btn-label">Sound on</span>
         </button>
-      </div>
+      </nav>
     </header>
 
-    <!-- MAIN SPLIT-SCREEN LISTENING STUDIO -->
-    <main class="studio-grid">
-      <!-- LEFT STAGE: ANALOG TURNTABLE PLINTH -->
-      <section class="turntable-plinth" aria-label="Analog turntable deck">
-        <div class="plinth-top-bar">
-          <div class="model-plate">
-            <span class="model-code">MODEL RD-1200</span>
-            <span class="model-spec">DIRECT DRIVE · QUARTZ LOCK</span>
-          </div>
-          <div class="speed-lamp">
-            <span id="deckStatusDot" class="status-led"></span>
-            <span id="rpmReadout">33⅓ RPM</span>
-          </div>
-        </div>
-
-        <div class="platter-bay">
-          <!-- Technics-style machined strobe dot ring -->
-          <div class="platter-bezel" aria-hidden="true">
-            <div class="strobe-ring"></div>
-          </div>
-
-          <!-- 12-inch Matte Vinyl Disc -->
+    <main class="layout">
+      <!-- TURNTABLE -->
+      <section class="deck" aria-label="Turntable">
+        <div class="stage">
           <div id="vinylDisc" class="vinyl-disc">
             <div class="vinyl-grooves" aria-hidden="true"></div>
             <div class="vinyl-sheen" aria-hidden="true"></div>
-            <div class="vinyl-runout" aria-hidden="true"></div>
-            <div class="globe-spindle">
-              <canvas id="globeCanvas" width="144" height="144" aria-label="Global coordinate spindle"></canvas>
-              <div class="spindle-pin" aria-hidden="true"></div>
+            <div class="disc-label">
+              <canvas id="globeCanvas" width="144" height="144" aria-label="Globe showing the current country"></canvas>
             </div>
           </div>
 
-          <!-- Articulated Brushed Brass Tonearm -->
           <div id="tonearm" class="tonearm" aria-hidden="true">
-            <div class="tonearm-base">
-              <div class="tonearm-gimbal"></div>
-            </div>
-            <div class="tonearm-counterweight"></div>
-            <div class="tonearm-tube"></div>
-            <div class="tonearm-headshell">
-              <div class="tonearm-stylus"></div>
-            </div>
+            <span class="arm-rod"></span>
+            <span class="arm-pivot"></span>
+            <span class="arm-head"></span>
           </div>
         </div>
 
-        <!-- Warm Amber Receiver Frequency Strip -->
-        <div class="receiver-meter">
-          <div class="meter-row">
-            <span class="meter-label">COORDINATES</span>
-            <span id="deckCoordsReadout" class="meter-value">STANDBY · GLOBAL BAND OPEN</span>
-          </div>
-          <div class="vu-scale" aria-hidden="true">
-            <span>-20</span><span>-10</span><span>-7</span><span>-3</span><span>0</span><span class="vu-peak">+3 dB</span>
-          </div>
+        <div class="readout">
+          <span id="deckStatusDot" class="status-dot"></span>
+          <span id="deckCoordsReadout" class="readout-text">Ready · anywhere on Earth</span>
+          <span id="rpmReadout" class="rpm">33⅓ RPM</span>
         </div>
 
-        <!-- Tactile Spin Control -->
-        <div class="deck-actions">
-          <button id="driftBtn" class="drop-needle-btn" type="button">
-            <span class="needle-led" aria-hidden="true"></span>
-            <span id="driftBtnLabel">DROP NEEDLE</span>
-          </button>
-          <p class="deck-shortcut">Press <kbd>Space</kbd> to spin · <kbd>S</kbd> to crate</p>
-        </div>
+        <button id="driftBtn" class="btn-primary" type="button">
+          <span id="driftBtnLabel">Drop needle</span>
+        </button>
+        <p class="hint">Space to spin · S to save</p>
 
-        <!-- Built-In 30s Listening Deck Audio Player -->
-        <div id="previewAudioBox" class="deck-preview-bar hidden">
-          <div class="preview-top-row">
-            <button id="previewPlayBtn" class="preview-play-btn" type="button">▶ LISTEN 30s</button>
+        <div id="previewAudioBox" class="preview hidden">
+          <div class="preview-row">
+            <button id="previewPlayBtn" class="preview-play" type="button">▶ Play preview</button>
             <div class="preview-info">
-              <span id="previewTrackName" class="preview-track-name">Sample Track</span>
-              <span id="previewTimeLabel" class="preview-time-label">0:00 / 0:30</span>
+              <span id="previewTrackName" class="preview-track">Sample track</span>
+              <span id="previewTimeLabel" class="preview-time">0:00 / 0:30</span>
             </div>
             <div id="eqBars" class="eq-bars" aria-hidden="true">
               <span></span><span></span><span></span><span></span>
@@ -166,55 +103,39 @@
         </div>
       </section>
 
-      <!-- RIGHT STAGE: TUNER RACK & NOW-SPINNING SLEEVE STAND -->
-      <div class="listening-desk">
-        <!-- COMPACT HI-FI RECEIVER TUNER -->
-        <section class="tuner-rack" aria-label="Discovery tuner">
-          <div class="tuner-head">
-            <div class="tuner-title-group">
-              <span class="section-index">01</span>
-              <h2>TUNER</h2>
-              <span id="matchCounter" class="pool-readout">196 Countries</span>
-            </div>
-            <div class="tuner-utils">
-              <button id="shareFilterBtn" class="ghost-link" type="button" title="Copy shareable link to these tuner settings">Share Tuner</button>
-              <button id="resetFiltersBtn" class="ghost-link" type="button">Reset</button>
+      <!-- FINDER + RESULT -->
+      <div class="panel">
+        <section class="finder" aria-label="Find a record">
+          <div class="finder-head">
+            <h2>Find a record</h2>
+            <span id="matchCounter" class="match">196 countries</span>
+            <div class="finder-utils">
+              <button id="shareFilterBtn" class="link-btn" type="button" title="Copy a link to these filters">Share filters</button>
+              <button id="resetFiltersBtn" class="link-btn" type="button">Reset</button>
             </div>
           </div>
 
-          <div class="tuner-dials">
-            <div class="dial-field">
-              <label for="regionSelect">Zone</label>
-              <select id="regionSelect">
-                <option value="ALL">All Zones</option>
-              </select>
+          <div class="fields">
+            <div class="field">
+              <label for="regionSelect">Region</label>
+              <select id="regionSelect"><option value="ALL">Everywhere</option></select>
             </div>
-
-            <div class="dial-field">
-              <label for="countryLetterSelect">Country A–Z</label>
-              <select id="countryLetterSelect">
-                <option value="ALL">Any</option>
-              </select>
+            <div class="field">
+              <label for="countryLetterSelect">Country starts with</label>
+              <select id="countryLetterSelect"><option value="ALL">Any letter</option></select>
             </div>
-
-            <div class="dial-field">
+            <div class="field">
               <label for="countrySelect">Country</label>
-              <select id="countrySelect">
-                <option value="ALL">Any Country</option>
-              </select>
+              <select id="countrySelect"><option value="ALL">Any country</option></select>
             </div>
-
-            <div class="dial-field">
-              <label for="artistLetterSelect">Artist A–Z</label>
-              <select id="artistLetterSelect">
-                <option value="ALL">Any</option>
-              </select>
+            <div class="field">
+              <label for="artistLetterSelect">Artist starts with</label>
+              <select id="artistLetterSelect"><option value="ALL">Any letter</option></select>
             </div>
-
-            <div class="dial-field">
-              <label for="decadeSelect">Era</label>
+            <div class="field">
+              <label for="decadeSelect">Decade</label>
               <select id="decadeSelect">
-                <option value="ALL">All Eras</option>
+                <option value="ALL">Any decade</option>
                 <option value="1950s">1950s</option>
                 <option value="1960s">1960s</option>
                 <option value="1970s">1970s</option>
@@ -225,11 +146,10 @@
                 <option value="2020s">2020s</option>
               </select>
             </div>
-
-            <div class="dial-field">
+            <div class="field">
               <label for="genreSelect">Genre</label>
               <select id="genreSelect">
-                <option value="ALL">All Genres</option>
+                <option value="ALL">Any genre</option>
                 <option value="jazz">Jazz</option>
                 <option value="rock">Rock</option>
                 <option value="soul">Soul / Funk</option>
@@ -249,59 +169,48 @@
             </div>
           </div>
 
-          <div class="presets-bar" aria-label="Curated Kissa Picks">
-            <span class="presets-tag">HOUSE PICKS</span>
-            <button class="preset-pill" type="button" data-preset="tokyo-jazz">Tokyo Jazz</button>
+          <div class="quick" aria-label="Quick picks">
+            <span class="quick-label">Quick picks</span>
+            <button class="preset-pill" type="button" data-preset="tokyo-jazz">Tokyo jazz</button>
             <button class="preset-pill" type="button" data-preset="japan-80s">1980s Japan</button>
             <button class="preset-pill" type="button" data-preset="brazil-70s">1970s Brazil</button>
             <button class="preset-pill" type="button" data-preset="ethiopia">Ethiopia</button>
             <button class="preset-pill" type="button" data-preset="iceland">Iceland</button>
-            <button class="preset-pill" type="button" data-preset="jamaica-dub">Jamaica Dub</button>
-            <button class="preset-pill" type="button" data-preset="global-random">Surprise Me</button>
+            <button class="preset-pill" type="button" data-preset="jamaica-dub">Jamaica dub</button>
+            <button class="preset-pill" type="button" data-preset="global-random">Surprise me</button>
           </div>
         </section>
 
-        <!-- NOW SPINNING WOODEN RECORD STAND -->
-        <section id="resultsSection" class="now-playing-stand" aria-live="polite">
-          <!-- Idle Welcome State -->
-          <div id="emptyPromptState" class="stand-empty">
-            <p class="stand-jp">TONIGHT'S SELECTION</p>
-            <h3>The Platter Is Waiting</h3>
-            <p>Dial in an era, country, or genre above—or hit <strong>Drop Needle</strong> to pull a real LP from anywhere in the world onto the deck.</p>
+        <section id="resultsSection" class="result" aria-live="polite">
+          <div id="emptyPromptState" class="state">
+            <h3>Pick a record from anywhere.</h3>
+            <p>Set a few filters above, or just drop the needle and see where it lands.</p>
           </div>
 
-          <!-- Searching State -->
-          <div id="loadingState" class="stand-loading hidden">
-            <div class="analog-loader" aria-hidden="true"></div>
-            <h3 id="loadingTitle">Searching the Stacks...</h3>
-            <p id="loadingSub">Tuning into global catalog...</p>
+          <div id="loadingState" class="state hidden">
+            <div class="loader" aria-hidden="true"></div>
+            <h3 id="loadingTitle">Searching the stacks…</h3>
+            <p id="loadingSub">Looking through the catalog…</p>
           </div>
 
-          <!-- Strict No-Match Alert -->
-          <div id="noMatchAlert" class="stand-alert hidden">
-            <span class="alert-tag">EMPTY CRATE</span>
-            <h3 id="alertHeading">No Matching Pressings Found</h3>
-            <p id="alertMessage">No releases matched your exact tuner combination.</p>
-            <div class="alert-actions">
-              <button id="alertRetryBtn" class="hw-btn" type="button">Spin Again</button>
-              <button id="alertResetBtn" class="hw-btn" type="button">Reset Tuner</button>
+          <div id="noMatchAlert" class="state state-alert hidden">
+            <h3 id="alertHeading">Nothing matched</h3>
+            <p id="alertMessage">No releases matched that combination.</p>
+            <div class="state-actions">
+              <button id="alertRetryBtn" class="btn" type="button">Spin again</button>
+              <button id="alertResetBtn" class="btn" type="button">Reset filters</button>
             </div>
           </div>
 
-          <!-- Physical LP Sleeve & Liner Notes -->
-          <article id="albumCard" class="lp-presentation hidden">
-            <div class="lp-jacket-wrap">
+          <article id="albumCard" class="album hidden">
+            <div class="cover-col">
               <div id="albumSleeve" class="album-sleeve">
-                <!-- Cream Vinyl Spine / Obi Catalog Strip -->
                 <div class="obi-strip" aria-hidden="true">
-                  <span id="obiCatalog" class="obi-cat">RD-LP</span>
-                  <span id="obiCountry" class="obi-country">JP</span>
-                  <span class="obi-jp">IMPORT LP</span>
-                  <span id="obiYear" class="obi-year">1981</span>
+                  <span id="obiCatalog">RD</span>
+                  <span id="obiCountry">JP</span>
+                  <span id="obiYear">1981</span>
                 </div>
-
                 <img id="coverArtImg" class="cover-art-img hidden" src="" alt="Album cover artwork" />
-
                 <div class="sleeve-fallback-content">
                   <div class="sleeve-meta">
                     <span id="sleeveYear" class="sleeve-year">Year</span>
@@ -309,114 +218,100 @@
                   </div>
                   <div class="sleeve-center-text">
                     <div id="sleeveArtist" class="sleeve-artist">Artist</div>
-                    <div id="sleeveTitle" class="sleeve-title">Album Title</div>
+                    <div id="sleeveTitle" class="sleeve-title">Album title</div>
                   </div>
                 </div>
               </div>
-              <div class="stand-ledge" aria-hidden="true"></div>
             </div>
 
-            <div class="liner-notes">
-              <div class="liner-meta-row">
-                <span id="countryBadge" class="origin-tag">Country</span>
-                <span id="yearTag" class="stamp-tag">Year</span>
-                <span id="regionTag" class="stamp-tag">Region</span>
-                <span id="archiveTotalBadge" class="stamp-tag muted-stamp">Pool</span>
-              </div>
+            <div class="album-info">
+              <p class="album-meta">
+                <span id="countryBadge">Country</span>
+                <span id="yearTag">Year</span>
+                <span id="regionTag">Region</span>
+                <span id="archiveTotalBadge">Source</span>
+              </p>
 
-              <h2 id="albumTitle" class="album-title">Album Title</h2>
-              <p id="artistName" class="artist-name">Artist Name</p>
+              <h2 id="albumTitle" class="album-title">Album title</h2>
+              <p id="artistName" class="artist-name">Artist name</p>
 
-              <div class="genre-line">
-                <span class="genre-key">STYLE</span>
-                <span id="genreTag" class="genre-val">Studio Album</span>
-              </div>
-
+              <p class="style-line"><span class="style-key">Style</span> <span id="genreTag">Studio album</span></p>
               <p id="fieldNotes" class="field-notes"></p>
 
-              <!-- On-Demand Back-of-Jacket Tracklist -->
-              <div id="tracklistSection" class="tracklist-sheet hidden">
+              <div id="tracklistSection" class="tracklist hidden">
                 <div class="tracklist-header">
-                  <span class="tracklist-title">SIDE A / TRACKLIST</span>
+                  <span class="tracklist-title">Tracklist</span>
                   <span id="tracklistMeta" class="tracklist-meta"></span>
                 </div>
                 <ol id="tracklistItems" class="tracklist-items"></ol>
               </div>
 
-              <div class="liner-actions">
-                <button id="saveCrateBtn" class="hw-btn save-crate-btn" type="button" title="Save this album to your crate (S)">
+              <div class="album-actions">
+                <button id="saveCrateBtn" class="btn save-crate-btn" type="button" title="Save to your crate (S)">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                   </svg>
-                  <span id="saveCrateLabel">Save to Crate</span>
+                  <span id="saveCrateLabel">Save to crate</span>
                 </button>
-
-                <button id="tracklistToggleBtn" class="hw-btn" type="button">
+                <button id="tracklistToggleBtn" class="btn" type="button">
                   <span id="tracklistBtnLabel">Tracklist</span>
                 </button>
-
-                <button id="shareRecordBtn" class="hw-btn" type="button" title="Copy direct link to this album">
-                  <span id="shareRecordLabel">Share LP</span>
+                <button id="shareRecordBtn" class="btn" type="button" title="Copy a link to this album">
+                  <span id="shareRecordLabel">Share</span>
                 </button>
               </div>
 
-              <div class="external-links-row">
-                <span class="ext-label">LISTEN / DIG</span>
+              <p class="ext-links">
+                <span class="ext-label">Find it on</span>
                 <a id="spotifyLink" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">Spotify ↗</a>
                 <a id="youtubeLink" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">YouTube ↗</a>
                 <a id="discogsLink" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">Discogs ↗</a>
                 <a id="mbLink" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">MusicBrainz ↗</a>
-              </div>
+              </p>
             </div>
           </article>
         </section>
       </div>
     </main>
 
-    <!-- PLAYED TONIGHT — WOODEN RECORD SHELF -->
-    <section id="recentSpinsWrap" class="played-shelf hidden" aria-label="Records played tonight">
-      <div class="shelf-header">
-        <div class="shelf-title-group">
-          <span class="section-index">02</span>
-          <h3>PLAYED TONIGHT</h3>
-        </div>
-        <span class="shelf-hint">Click any sleeve to put it back on the platter</span>
+    <section id="recentSpinsWrap" class="played hidden" aria-label="Records played tonight">
+      <div class="played-head">
+        <h3>Played tonight</h3>
+        <span>Tap a cover to bring it back</span>
       </div>
-      <div id="recentSpinsStrip" class="shelf-strip" role="list"></div>
+      <div id="recentSpinsStrip" class="shelf" role="list"></div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="kissa-footer">
-      <span>recorddrift.com · Analog Global Vinyl Discovery</span>
-      <span>Data via <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a>, <a href="https://coverartarchive.org/" target="_blank" rel="noopener noreferrer">Cover Art Archive</a> &amp; iTunes</span>
+    <footer class="footer">
+      <span>recorddrift.com</span>
+      <span>Data from <a href="https://musicbrainz.org/" target="_blank" rel="noopener noreferrer">MusicBrainz</a>, <a href="https://coverartarchive.org/" target="_blank" rel="noopener noreferrer">Cover Art Archive</a>, iTunes and Deezer</span>
     </footer>
   </div>
 
-  <!-- SAVED CRATE DRAWER -->
-  <div id="crateBackdrop" class="crate-backdrop hidden" aria-hidden="true"></div>
-  <aside id="crateDrawer" class="crate-drawer" aria-label="Saved Record Crate" aria-hidden="true">
-    <div class="crate-drawer-header">
+  <!-- CRATE DRAWER -->
+  <div id="crateBackdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <aside id="crateDrawer" class="drawer" aria-label="Saved records" aria-hidden="true">
+    <div class="drawer-head">
       <div>
-        <span class="jp-sub">SAVED PRESSINGS</span>
-        <h2>Your Record Crate</h2>
+        <h2>Your crate</h2>
+        <p class="drawer-sub">Saved in this browser</p>
       </div>
-      <button id="crateCloseBtn" class="hw-btn crate-close-btn" type="button" aria-label="Close crate drawer">✕</button>
+      <button id="crateCloseBtn" class="nav-btn" type="button" aria-label="Close crate">✕</button>
     </div>
 
-    <div id="crateEmptyState" class="crate-empty">
-      <p>Your crate is empty.</p>
-      <p class="crate-empty-hint">Drop the needle and click <strong>Save to Crate</strong> (or press <kbd>S</kbd>) to keep pressings you want to revisit.</p>
+    <div id="crateEmptyState" class="drawer-empty">
+      <p>Nothing saved yet.</p>
+      <p class="drawer-empty-hint">Tap <strong>Save to crate</strong> (or press <kbd>S</kbd>) on any record you want to keep.</p>
     </div>
 
     <div id="crateList" class="crate-list"></div>
 
-    <div id="crateFooter" class="crate-drawer-footer hidden">
-      <button id="exportCrateBtn" class="hw-btn" type="button">Copy Crate List</button>
-      <button id="clearCrateBtn" class="ghost-link danger-link" type="button">Clear All</button>
+    <div id="crateFooter" class="drawer-foot hidden">
+      <button id="exportCrateBtn" class="btn" type="button">Copy list</button>
+      <button id="clearCrateBtn" class="link-btn danger" type="button">Clear all</button>
     </div>
   </aside>
 
-  <!-- TOAST -->
   <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>

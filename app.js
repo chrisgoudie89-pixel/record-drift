@@ -661,7 +661,7 @@ function setSelectIfValid(selectEl, val) {
 async function loadSharedAlbumById(rgId, countryCodeHint) {
   isSpinning = true;
   driftBtn.disabled = true;
-  driftBtnLabel.textContent = "CUING LP...";
+  driftBtnLabel.textContent = "Cueing…";
   emptyPromptState.classList.add("hidden");
   noMatchAlert.classList.add("hidden");
   albumCard.classList.add("hidden");
@@ -724,7 +724,7 @@ async function loadSharedAlbumById(rgId, countryCodeHint) {
 async function loadSharedItunesAlbum(collectionId, countryCodeHint) {
   isSpinning = true;
   driftBtn.disabled = true;
-  driftBtnLabel.textContent = "CUING LP...";
+  driftBtnLabel.textContent = "Cueing…";
   emptyPromptState.classList.add("hidden");
   noMatchAlert.classList.add("hidden");
   albumCard.classList.add("hidden");
@@ -764,7 +764,7 @@ async function loadSharedItunesAlbum(collectionId, countryCodeHint) {
 async function loadSharedDeezerAlbum(albumId, countryCodeHint) {
   isSpinning = true;
   driftBtn.disabled = true;
-  driftBtnLabel.textContent = "CUING LP...";
+  driftBtnLabel.textContent = "Cueing…";
   emptyPromptState.classList.add("hidden");
   noMatchAlert.classList.add("hidden");
   albumCard.classList.add("hidden");
@@ -1449,7 +1449,7 @@ function resetPreviewPlayer() {
   previewAudioEl.removeAttribute("src");
   previewAudioEl.load();
   previewAudioBox.classList.add("hidden");
-  previewPlayBtn.textContent = "▶ LISTEN 30s";
+  previewPlayBtn.textContent = "▶ Play preview";
   previewTimeLabel.textContent = "0:00 / 0:30";
   previewProgressFill.style.width = "0%";
   previewProgressTrack.setAttribute("aria-valuenow", "0");
@@ -1847,7 +1847,7 @@ async function triggerDrift() {
 
   isSpinning = true;
   driftBtn.disabled = true;
-  driftBtnLabel.textContent = "DRIFTING...";
+  driftBtnLabel.textContent = "Drifting…";
 
   emptyPromptState.classList.add("hidden");
   noMatchAlert.classList.add("hidden");
@@ -2037,7 +2037,7 @@ async function triggerDrift() {
 function stopSpinner() {
   isSpinning = false;
   driftBtn.disabled = false;
-  driftBtnLabel.textContent = "DROP NEEDLE";
+  driftBtnLabel.textContent = "Drop needle";
   vinylDisc.classList.remove("spinning");
   loadingState.classList.add("hidden");
   globeSpeed = 0.008;
@@ -2209,7 +2209,7 @@ shareRecordBtn.addEventListener("click", async () => {
     shareRecordLabel.textContent = "Copied!";
     showToast(`Direct link to "${currentRecord.title}" copied`);
     setTimeout(() => {
-      shareRecordLabel.textContent = "Share LP";
+      shareRecordLabel.textContent = "Share";
     }, 2000);
   } catch (e) {
     prompt("Copy this direct LP link:", shareUrl);
@@ -2221,7 +2221,7 @@ previewPlayBtn.addEventListener("click", async () => {
   if (previewAudioEl.paused) {
     try {
       await previewAudioEl.play();
-      previewPlayBtn.textContent = "⏸ PAUSE";
+      previewPlayBtn.textContent = "⏸ Pause";
       vinylDisc.classList.add("playing-rpm");
       tonearm.classList.add("engaged");
       eqBars.classList.add("active");
@@ -2233,7 +2233,7 @@ previewPlayBtn.addEventListener("click", async () => {
     }
   } else {
     previewAudioEl.pause();
-    previewPlayBtn.textContent = "▶ LISTEN 30s";
+    previewPlayBtn.textContent = "▶ Play preview";
     vinylDisc.classList.remove("playing-rpm");
     eqBars.classList.remove("active");
     if (currentRecord) {
@@ -2259,7 +2259,7 @@ previewProgressTrack.addEventListener("click", e => {
 });
 
 previewAudioEl.addEventListener("ended", () => {
-  previewPlayBtn.textContent = "▶ LISTEN 30s";
+  previewPlayBtn.textContent = "▶ Play preview";
   vinylDisc.classList.remove("playing-rpm");
   eqBars.classList.remove("active");
   previewProgressFill.style.width = "0%";
@@ -2336,7 +2336,7 @@ audioToggleBtn.addEventListener("click", () => {
   audioEnabled = !audioEnabled;
   audioToggleBtn.setAttribute("aria-pressed", String(audioEnabled));
   audioIcon.innerHTML = audioEnabled ? SVG_VOL_ON : SVG_VOL_OFF;
-  audioToggleBtn.querySelector(".btn-label").textContent = audioEnabled ? "SFX ON" : "SFX OFF";
+  audioToggleBtn.querySelector(".btn-label").textContent = audioEnabled ? "Sound on" : "Sound off";
 });
 
 // Boot
