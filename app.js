@@ -461,7 +461,23 @@ const crateList = document.getElementById("crateList");
 const crateFooter = document.getElementById("crateFooter");
 const exportCrateBtn = document.getElementById("exportCrateBtn");
 const clearCrateBtn = document.getElementById("clearCrateBtn");
+const filtersToggleBtn = document.getElementById("filtersToggleBtn");
+const filtersTray = document.getElementById("filtersTray");
+const activeFilterCount = document.getElementById("activeFilterCount");
 const toastEl = document.getElementById("toastEl");
+
+function updateActiveFilterBadge() {
+  if (!activeFilterCount) return;
+  let count = 0;
+  if (regionSelect.value !== "ALL") count++;
+  if (countryLetterSelect.value !== "ALL") count++;
+  if (countrySelect.value !== "ALL") count++;
+  if (artistLetterSelect.value !== "ALL") count++;
+  if (decadeSelect.value !== "ALL") count++;
+  if (genreSelect.value !== "ALL") count++;
+  activeFilterCount.textContent = String(count);
+  activeFilterCount.classList.toggle("hidden", count === 0);
+}
 
 // HiDPI globe setup (144x144)
 function setupHiDPIGlobe() {
@@ -918,6 +934,7 @@ function updateEligibilityStatus(skipUrlSync = false) {
   if (skipUrlSync !== true) {
     syncUrlParams();
   }
+  updateActiveFilterBadge();
 }
 
 // Reused warm analog Web Audio synthesizer
@@ -972,7 +989,7 @@ function playNeedleSound(type = "drop") {
   } catch (e) {}
 }
 
-// Brass-and-Ink Coordinate Globe Spindle (Tokyo Kissa palette)
+// Architectural Ink-on-Paper Coordinate Globe Spindle
 function renderGlobeLoop() {
   const size = 144;
   const cx = size / 2;
@@ -981,11 +998,11 @@ function renderGlobeLoop() {
 
   ctx.clearRect(0, 0, size, size);
 
-  // Smoked ink & warm amber center label backdrop
-  const grad = ctx.createRadialGradient(cx - 18, cy - 18, 6, cx, cy, radius);
-  grad.addColorStop(0, "#332518");
-  grad.addColorStop(0.58, "#1b140e");
-  grad.addColorStop(1, "#0d0a07");
+  // Warm archival paper sphere
+  const grad = ctx.createRadialGradient(cx - 20, cy - 20, 8, cx, cy, radius);
+  grad.addColorStop(0, "#ffffff");
+  grad.addColorStop(0.65, "#f2efe9");
+  grad.addColorStop(1, "#e2dfd7");
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -1001,7 +1018,7 @@ function renderGlobeLoop() {
   [-0.6, -0.3, 0, 0.3, 0.6].forEach(lat => {
     const y = cy + lat * radius;
     const halfWidth = Math.sqrt(Math.max(0, radius * radius - (lat * radius) ** 2));
-    ctx.strokeStyle = lat === 0 ? "rgba(242, 188, 107, 0.48)" : "rgba(216, 159, 82, 0.22)";
+    ctx.strokeStyle = lat === 0 ? "rgba(17, 17, 16, 0.34)" : "rgba(17, 17, 16, 0.14)";
     ctx.beginPath();
     ctx.moveTo(cx - halfWidth, y);
     ctx.lineTo(cx + halfWidth, y);
@@ -1012,13 +1029,13 @@ function renderGlobeLoop() {
   for (let i = 0; i < 6; i++) {
     const angle = globeAngle + (i * Math.PI) / 6;
     const rx = Math.cos(angle) * radius;
-    ctx.strokeStyle = i === 0 ? "rgba(242, 188, 107, 0.62)" : "rgba(216, 159, 82, 0.22)";
+    ctx.strokeStyle = i === 0 ? "rgba(17, 17, 16, 0.34)" : "rgba(17, 17, 16, 0.14)";
     ctx.beginPath();
     ctx.ellipse(cx, cy, Math.abs(rx), radius, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // Live glowing amber/vermilion pin at target country lat/lng
+  // Vivid signal-orange pin at target country lat/lng
   if (lockedPin) {
     const latRad = (lockedPin.lat * Math.PI) / 180;
     const lngRad = (lockedPin.lng * Math.PI) / 180;
@@ -1032,29 +1049,29 @@ function renderGlobeLoop() {
       const vis = Math.min(1, (z + 0.15) * 1.4);
 
       const pulseR = 4.5 + ((pulsePhase % 1) * 15);
-      const pulseAlpha = (1 - (pulsePhase % 1)) * 0.85 * vis;
-      ctx.strokeStyle = `rgba(242, 188, 107, ${pulseAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1.4;
+      const pulseAlpha = (1 - (pulsePhase % 1)) * 0.75 * vis;
+      ctx.strokeStyle = `rgba(232, 65, 24, ${pulseAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(px, py, pulseR, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = `rgba(232, 145, 53, ${vis.toFixed(3)})`;
+      ctx.fillStyle = `rgba(232, 65, 24, ${vis.toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.arc(px, py, 4.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = `rgba(243, 234, 217, ${vis.toFixed(3)})`;
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${vis.toFixed(3)})`;
+      ctx.lineWidth = 1.2;
       ctx.stroke();
     }
   }
 
   ctx.restore();
 
-  // Outer brass ring
-  ctx.strokeStyle = "rgba(216, 159, 82, 0.72)";
-  ctx.lineWidth = 1.25;
+  // Crisp ink border
+  ctx.strokeStyle = "rgba(17, 17, 16, 0.25)";
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.stroke();
@@ -2196,9 +2213,17 @@ function applyPreset(presetKey) {
 countryLetterSelect.addEventListener("change", () => populateCountryDropdown(false));
 regionSelect.addEventListener("change", () => populateCountryDropdown(false));
 countrySelect.addEventListener("change", () => updateEligibilityStatus(false));
-artistLetterSelect.addEventListener("change", () => syncUrlParams());
-decadeSelect.addEventListener("change", () => syncUrlParams());
-genreSelect.addEventListener("change", () => syncUrlParams());
+artistLetterSelect.addEventListener("change", () => { syncUrlParams(); updateActiveFilterBadge(); });
+decadeSelect.addEventListener("change", () => { syncUrlParams(); updateActiveFilterBadge(); });
+genreSelect.addEventListener("change", () => { syncUrlParams(); updateActiveFilterBadge(); });
+
+if (filtersToggleBtn && filtersTray) {
+  filtersToggleBtn.addEventListener("click", () => {
+    const willOpen = filtersTray.classList.contains("hidden");
+    filtersTray.classList.toggle("hidden", !willOpen);
+    filtersToggleBtn.setAttribute("aria-expanded", String(willOpen));
+  });
+}
 
 resetFiltersBtn.addEventListener("click", resetAllFilters);
 alertResetBtn.addEventListener("click", resetAllFilters);
@@ -2206,7 +2231,7 @@ alertRetryBtn.addEventListener("click", triggerDrift);
 driftBtn.addEventListener("click", triggerDrift);
 vinylDisc.addEventListener("click", triggerDrift);
 
-document.querySelectorAll(".preset-pill").forEach(btn => {
+document.querySelectorAll(".chip, .preset-pill").forEach(btn => {
   btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
 });
 
